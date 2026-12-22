@@ -1,0 +1,159 @@
+name: JARVIS Studio Launcher
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many videos to make now"
+        default: "1"
+        type: string
+      mode:
+        description: "Create a full Reddit story or continue an existing one"
+        type: choice
+        options: [story, continue]
+        default: story
+      prompt:
+        description: "Story premise, or previous story context when continuing"
+        required: false
+        type: string
+      visual_type:
+        description: "Choose whether scenes use video clips, images, or automatic selection"
+        type: choice
+        options: [video, images, auto]
+        default: video
+      format:
+        description: "Choose Reddit story video length"
+        type: choice
+        options: [short, full]
+        default: short
+  schedule:
+    - cron: "0 12 * * *"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: jarvis-studio-launcher
+  cancel-in-progress: false
+
+jobs:
+  make:
+    # Only the repository owner may start a run. Unauthorized dispatches never allocate a runner.
+    if: github.actor == 'damionbot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PIPER_VOICE: en_US-ryan-high
+      VOICE_ENGINE: edge
+      EDGE_VOICE: "en-US-AriaNeural"
+    steps:
+      - name: Check out the private JARVIS source
+        uses: actions/checkout@v7
+        with:
+          repository: damionbot/jarvis-studio2
+          ref: main
+          token: ${{ secrets.JARVIS_PRIVATE_REPO_TOKEN }}
+          path: jarvis-private
+          persist-credentials: true
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Install the free tools
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core fonts-noto-color-emoji
+          sudo apt-get install -y fonts-inter || echo "Inter font not installed, the captions will use the default font"
+          pip install piper-tts==1.2.0 || echo "Piper voice not installed, the backup voice will be used"
+          pip install edge-tts || echo "edge voice not installed (only needed if you choose it)"
+          pip install gdown google-api-python-client google-auth
+
+      - name: Get the free voice
+        run: |
+          mkdir -p jarvis-private/voices
+          voice="$PIPER_VOICE"
+          region="${voice%%-*}"; rest="${voice#*-}"; name="${rest%%-*}"; quality="${rest#*-}"; lang="${region%%_*}"
+          get() {
+            base="https://huggingface.co/rhasspy/piper-voices/resolve/main/$lang/$region/$name/$2"
+            curl -fL -s -o "jarvis-private/voices/$1.onnx" "$base/$1.onnx" && curl -fL -s -o "jarvis-private/voices/$1.onnx.json" "$base/$1.onnx.json"
+          }
+          if get "$voice" "$quality"; then
+            echo "PIPER_MODEL=voices/$voice.onnx" >> "$GITHUB_ENV"
+          elif get "${region}-${name}-medium" "medium"; then
+            echo "PIPER_MODEL=voices/${region}-${name}-medium.onnx" >> "$GITHUB_ENV"
+            echo "used the medium version of the voice"
+          else
+            echo "could not get the voice, the backup voice will be used"
+          fi
+
+      - name: Extract the private program without publishing its source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("jarvis-private/.github/workflows/main.yml").read_text(encoding="utf-8").splitlines()
+          start = next(i for i, line in enumerate(source) if "cat > studio.py <<'STUDIO_EOF'" in line) + 1
+          end = next(i for i in range(start, len(source)) if source[i].strip() == "STUDIO_EOF")
+          program = []
+          for line in source[start:end]:
+              program.append(line[10:] if line.startswith("          ") else line)
+          Path("jarvis-private/studio.py").write_text("\n".join(program) + "\n", encoding="utf-8")
+          print(f"Extracted private JARVIS program ({len(program)} lines).")
+          PY
+
+      - name: Restore story generation checkpoints for workflow retries
+        uses: actions/cache@v4
+        with:
+          path: |
+            jarvis-private/work/story_checkpoints/
+            jarvis-private/work/completed_stories/
+            jarvis-private/work/active_story_ideas.json
+          key: jarvis-story-recovery-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            jarvis-story-recovery-${{ github.run_id }}-
+
+      - name: Make the videos
+        working-directory: jarvis-private
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          VIDEO_MODE: ${{ github.event.inputs.mode || 'story' }}
+          VIDEO_PROMPT: ${{ github.event.inputs.prompt || '' }}
+          VISUAL_TYPE: ${{ github.event.inputs.visual_type || 'video' }}
+          VIDEO_FORMAT: ${{ github.event.inputs.format || 'short' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          VIDEOS_PER_RUN: ${{ github.event.inputs.count || '1' }}
+        run: python studio.py
+
+      - name: Free old video artifact storage before saving this run
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name == "videos") | .id' |
+          while read -r artifact_id; do
+            [ -n "$artifact_id" ] || continue
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/$artifact_id"
+            echo "Deleted old video artifact $artifact_id"
+          done
+
+      - name: Save finished videos as a downloadable GitHub Actions artifact
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: videos
+          path: jarvis-private/out/
+          retention-days: 1
+          if-no-files-found: ignore
