@@ -134,6 +134,17 @@ jobs:
           VIDEOS_PER_RUN: ${{ github.event.inputs.count || '1' }}
         run: python studio.py
 
+      - name: Save JARVIS history back to the private repository
+        if: always()
+        working-directory: jarvis-private
+        continue-on-error: true
+        run: |
+          git config user.name "jarvis-studio"
+          git config user.email "jarvis-studio@users.noreply.github.com"
+          git add history.json footage_history.json 2>/dev/null || true
+          git commit -m "studio: remember generated stories and footage" || echo "No history changes to save"
+          git push || echo "History push did not complete"
+
       - name: Free old video artifact storage before saving this run
         if: always()
         continue-on-error: true
