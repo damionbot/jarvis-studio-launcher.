@@ -49,6 +49,7 @@ jobs:
       EDGE_VOICE: "en-US-AriaNeural"
     steps:
       - name: Check out the private JARVIS source
+        id: private_checkout
         uses: actions/checkout@v7
         with:
           repository: damionbot/jarvis-studio2
@@ -56,6 +57,18 @@ jobs:
           token: ${{ secrets.JARVIS_PRIVATE_REPO_TOKEN }}
           path: jarvis-private
           persist-credentials: true
+
+      - name: Check that at least one AI provider is configured
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ] && [ -z "$GROQ_API_KEY" ] && [ -z "$OPENROUTER_API_KEY" ]; then
+            echo "::error::Add at least one AI provider secret to the launcher: GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY."
+            exit 1
+          fi
+          echo "An AI provider is configured."
 
       - uses: actions/setup-python@v7
         with:
@@ -135,7 +148,7 @@ jobs:
         run: python studio.py
 
       - name: Save JARVIS history back to the private repository
-        if: always()
+        if: always() && steps.private_checkout.outcome == 'success'
         working-directory: jarvis-private
         continue-on-error: true
         run: |
