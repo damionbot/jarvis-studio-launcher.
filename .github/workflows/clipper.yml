@@ -95,6 +95,9 @@ jobs:
           try:
               with urllib.request.urlopen(request, timeout=20) as response:
                   print("Telegram failure alert sent; HTTP", response.status)
+          except urllib.error.HTTPError as exc:
+              detail = exc.read().decode("utf-8", "replace")[:500]
+              print("Telegram failure alert rejected; HTTP", exc.code, detail)
           except Exception as exc:
               print("Telegram failure alert could not be sent:", str(exc)[:300])
           PY
