@@ -7,6 +7,10 @@ on:
         description: "Link to a video you own or are authorized to edit"
         required: true
         type: string
+      telegram_chat_id:
+        description: "Telegram chat that requested this clip"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -58,6 +62,7 @@ jobs:
       - name: Create one multi-highlight Short
         env:
           CLIP_VIDEO_URL: ${{ inputs.video_url }}
+          TELEGRAM_CHAT_ID: ${{ inputs.telegram_chat_id }}
           YOUTUBE_COOKIES: ${{ secrets.YOUTUBE_COOKIES }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-2.5-flash
@@ -73,7 +78,7 @@ jobs:
         if: failure()
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID: ${{ inputs.telegram_chat_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           python - <<'PY'
