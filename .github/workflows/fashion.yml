@@ -41,7 +41,7 @@ jobs:
           try:
               data = urllib.parse.urlencode({
                   "chat_id": chat,
-                  "text": "🚀 JARVIS Fashion started!\\n⏱ Elapsed: 0:00\\n🕒 Typical estimate: 3–12 minutes (photo sourcing can take longer).\\nI’ll keep this message updated and send the final result here."
+                  "text": "🚀 JARVIS Fashion started!\n⏱ Elapsed: 0:00\n🕒 Typical estimate: 3–12 minutes (photo sourcing can take longer).\nI’ll keep this message updated and send the final result here."
               }).encode()
               req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data)
               with urllib.request.urlopen(req, timeout=20) as response:
@@ -51,8 +51,8 @@ jobs:
           except Exception as exc:
               print("Telegram progress message unavailable:", type(exc).__name__, str(exc)[:180])
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"message_id={message_id}\\n")
-              output.write(f"started_at={started}\\n")
+              output.write(f"message_id={message_id}\n")
+              output.write(f"started_at={started}\n")
           PY
 
       - name: Check out JARVIS Fashion source
@@ -113,10 +113,10 @@ jobs:
                   else:
                       estimate = "Taking longer than the usual estimate; still working."
                   text = (
-                      "🚀 JARVIS Fashion is working\\n"
-                      f"⏱ Elapsed: {mm}:{ss:02d}\\n"
-                      f"🕒 {estimate}\\n"
-                      "📸 Finding 24 unique outfit photos, then rendering and validating the Short.\\n"
+                      "🚀 JARVIS Fashion is working\n"
+                      f"⏱ Elapsed: {mm}:{ss:02d}\n"
+                      f"🕒 {estimate}\n"
+                      "📸 Finding 24 unique outfit photos, then rendering and validating the Short.\n"
                       "Estimate is approximate and may change with photo availability."
                   )
                   try:
@@ -141,7 +141,11 @@ jobs:
           kill "$TIMER_PID" 2>/dev/null || true
           wait "$TIMER_PID" 2>/dev/null || true
           trap - EXIT
-          ELAPSED_SECONDS=$(( $(date +%s) - ${{ steps.telegram_start.outputs.started_at }} ))
+          STARTED_AT="${{ steps.telegram_start.outputs.started_at }}"
+          if ! [[ "$STARTED_AT" =~ ^[0-9]+$ ]]; then
+            STARTED_AT="$(date +%s)"
+          fi
+          ELAPSED_SECONDS=$(( $(date +%s) - STARTED_AT ))
           if [ -n "${{ steps.telegram_start.outputs.message_id }}" ]; then
             export RENDER_STATUS ELAPSED_SECONDS
             python - <<'PY'
@@ -153,7 +157,7 @@ jobs:
           mm, ss = divmod(elapsed, 60)
           if token and chat and message_id:
               status = "✅ Render completed and validated." if os.environ.get("RENDER_STATUS") == "0" else "❌ Render failed. Check the GitHub Actions logs for the exact error."
-              text = f"JARVIS Fashion\\n{status}\\n⏱ Total time: {mm}:{ss:02d}\\nThe detailed result notification is sent separately."
+              text = f"JARVIS Fashion\n{status}\n⏱ Total time: {mm}:{ss:02d}\nThe detailed result notification is sent separately."
               data = urllib.parse.urlencode({"chat_id": chat, "message_id": message_id, "text": text}).encode()
               req = urllib.request.Request(f"https://api.telegram.org/bot{token}/editMessageText", data=data)
               try:
