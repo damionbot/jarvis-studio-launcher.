@@ -89,7 +89,6 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           FASHION_BRAND: JARVIS FASHION
           FASHION_TEST_ONLY: ${{ inputs.test_only }}
           TELEGRAM_PROGRESS_MESSAGE_ID: ${{ steps.telegram_start.outputs.message_id }}
