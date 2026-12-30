@@ -1,5 +1,5 @@
 name: JARVIS Fashion Render Validation
-# Validate style-targeted Commons searches with strict clothing-photo and portrait filters.
+# Validate Openverse-first multi-source searches with Commons fallback and strict real-clothing/portrait checks.
 
 on:
   push:
