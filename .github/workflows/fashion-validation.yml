@@ -1,4 +1,5 @@
 name: JARVIS Fashion Render Validation
+# Re-run this validation whenever the renderer workflow is updated.
 
 on:
   push:
