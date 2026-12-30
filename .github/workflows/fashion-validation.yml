@@ -1,5 +1,5 @@
 name: JARVIS Fashion Render Validation
-# Validate Commons photo discovery and rendering without using Telegram credentials.
+# Validate style-specific Commons photo discovery, reuse licences, and rendering without Telegram credentials.
 
 on:
   push:
