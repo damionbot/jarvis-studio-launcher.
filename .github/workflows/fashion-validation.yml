@@ -1,5 +1,5 @@
 name: JARVIS Fashion Render Validation
-# Validate paced Openverse searches with garment-specific fallbacks and Commons backup.
+# Validate resilient style selection using paced Openverse searches and Commons backup.
 
 on:
   push:
