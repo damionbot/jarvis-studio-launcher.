@@ -24,7 +24,7 @@ jobs:
   fashion:
     if: github.actor == 'damionbot'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Start Telegram progress timer
         id: telegram_start
@@ -41,7 +41,7 @@ jobs:
           try:
               data = urllib.parse.urlencode({
                   "chat_id": chat,
-                  "text": "🚀 JARVIS Fashion started!\n⏱ Elapsed: 0:00\n🕒 Typical estimate: 3–12 minutes (photo sourcing can take longer).\nI’ll keep this message updated and send the final result here."
+                  "text": "🚀 JARVIS Fashion started!\n⏱ Elapsed: 0:00\n🕒 Image sourcing may take several minutes; I’ll keep trying the available sources.\nI’ll keep this message updated and send the final result here."
               }).encode()
               req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data)
               with urllib.request.urlopen(req, timeout=20) as response:
@@ -106,17 +106,12 @@ jobs:
               while True:
                   elapsed = max(0, int(time.time()) - started)
                   mm, ss = divmod(elapsed, 60)
-                  low = max(0, 180 - elapsed)
-                  high = max(0, 720 - elapsed)
-                  if elapsed < 720:
-                      estimate = f"Estimated remaining: {low//60}:{low%60:02d}–{high//60}:{high%60:02d}"
-                  else:
-                      estimate = "Taking longer than the usual estimate; still working."
+                  estimate = "Searching for up to 12 unique outfit photos; retrying available sources as needed."
                   text = (
                       "🚀 JARVIS Fashion is working\n"
                       f"⏱ Elapsed: {mm}:{ss:02d}\n"
                       f"🕒 {estimate}\n"
-                      "📸 Finding 20 unique outfit photos across 10 rounds, then rendering and validating the 39-second Short.\n"
+                      "📸 Finding up to 12 unique outfit photos for 6 pairs, then rendering and validating a 39-second Short. If fewer photos are available, complete pairs are used with longer pacing.\n"
                       "Estimate is approximate and may change with photo availability."
                   )
                   try:
