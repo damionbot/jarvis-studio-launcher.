@@ -7,6 +7,11 @@ on:
         description: "Authorized Telegram chat for completion notice"
         required: true
         type: string
+      test_only:
+        description: "Render and validate without publishing"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -49,6 +54,7 @@ jobs:
           YOUTUBE_CLIENT_SECRET: \${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: \${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           FASHION_BRAND: JARVIS FASHION
+          FASHION_TEST_ONLY: \${{ inputs.test_only }}
           PYTHONUNBUFFERED: "1"
         run: python fashion.py
 
