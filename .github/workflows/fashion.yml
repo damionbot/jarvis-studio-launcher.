@@ -138,6 +138,9 @@ jobs:
           trap 'kill "$TIMER_PID" 2>/dev/null || true' EXIT
           python fashion.py
           RENDER_STATUS=$?
+          kill "$TIMER_PID" 2>/dev/null || true
+          wait "$TIMER_PID" 2>/dev/null || true
+          trap - EXIT
           ELAPSED_SECONDS=$(( $(date +%s) - ${{ steps.telegram_start.outputs.started_at }} ))
           if [ -n "${{ steps.telegram_start.outputs.message_id }}" ]; then
             export RENDER_STATUS ELAPSED_SECONDS
