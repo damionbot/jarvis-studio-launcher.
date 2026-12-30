@@ -77,7 +77,7 @@ jobs:
         run: python fashion.py
 
       - name: Notify Telegram if the workflow failed before a successful render/upload
-        if: failure() && steps.generate.outcome != 'success'
+        if: failure() && steps.generate.outcome == 'skipped'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ inputs.telegram_chat_id }}
