@@ -1,5 +1,5 @@
 name: JARVIS Fashion Render Validation
-# Validate renderer changes, including the curated real-photo source.
+# Re-run validation against the latest curated Pexels source revision.
 
 on:
   push:
