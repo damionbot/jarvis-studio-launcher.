@@ -1,5 +1,5 @@
 name: JARVIS Fashion Render Validation
-# Validate the current JARVIS Fashion renderer against the latest source.
+# Validate JARVIS Fashion's broadened real-photo search and renderer against current source.
 
 on:
   push:
