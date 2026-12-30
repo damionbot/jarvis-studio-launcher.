@@ -40,7 +40,12 @@ jobs:
               "text": "🚀 JARVIS Fashion runner started! Preparing the outfit Short now. I’ll send the result or a failure alert here."
           }).encode()
           req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data)
-          urllib.request.urlopen(req, timeout=20).read()
+          try:
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  print("Telegram start notice status:", response.status)
+          except Exception as exc:
+              # Notification delivery must never prevent the actual render.
+              print("Telegram start notice unavailable:", type(exc).__name__, str(exc)[:180])
           PY
 
       - name: Check out JARVIS Fashion source
@@ -98,7 +103,11 @@ jobs:
                   "text": "❌ JARVIS Fashion workflow failed before it could finish. Open the GitHub Actions run to see the failing step and logs."
               }).encode()
               req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data)
-              urllib.request.urlopen(req, timeout=20).read()
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as response:
+                      print("Telegram failure notice status:", response.status)
+              except Exception as exc:
+                  print("Telegram failure notice unavailable:", type(exc).__name__, str(exc)[:180])
           PY
 
       - name: Upload rendered video for inspection
