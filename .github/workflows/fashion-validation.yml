@@ -37,8 +37,8 @@ jobs:
       - name: Render and validate without publishing
         working-directory: fashion-source
         env:
-          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: \${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FASHION_BRAND: JARVIS FASHION
           FASHION_TEST_ONLY: "true"
           PYTHONUNBUFFERED: "1"
