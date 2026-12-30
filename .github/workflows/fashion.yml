@@ -132,7 +132,7 @@ jobs:
                           response.read()
                   except Exception as exc:
                       print("Telegram timer update unavailable:", type(exc).__name__, str(exc)[:120])
-                  time.sleep(25)
+                  time.sleep(5)
           PY
           TIMER_PID=$!
           trap 'kill "$TIMER_PID" 2>/dev/null || true' EXIT
