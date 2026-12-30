@@ -1,5 +1,5 @@
 name: JARVIS Fashion Render Validation
-# Log why Commons candidates fail the strict full-outfit and style relevance checks.
+# Validate style-targeted Commons searches with strict clothing-photo and portrait filters.
 
 on:
   push:
