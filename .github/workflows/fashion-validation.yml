@@ -1,5 +1,5 @@
 name: JARVIS Fashion Render Validation
-# Validate strict style-matched photo filtering and the Fashion renderer without Telegram credentials.
+# Validate portrait full-outfit photos and aesthetic relevance without Telegram credentials.
 
 on:
   push:
