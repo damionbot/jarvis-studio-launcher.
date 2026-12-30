@@ -26,26 +26,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Notify Telegram that the runner has started
+      - name: Start Telegram progress timer
+        id: telegram_start
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ inputs.telegram_chat_id }}
         run: |
           python - <<'PY'
-          import os, urllib.parse, urllib.request
-          token = os.environ["TELEGRAM_BOT_TOKEN"]
-          chat = os.environ["TELEGRAM_CHAT_ID"]
-          data = urllib.parse.urlencode({
-              "chat_id": chat,
-              "text": "🚀 JARVIS Fashion runner started! Preparing the outfit Short now. I’ll send the result or a failure alert here."
-          }).encode()
-          req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data)
+          import json, os, time, urllib.parse, urllib.request
+          token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+          chat = os.environ.get("TELEGRAM_CHAT_ID", "")
+          started = int(time.time())
+          message_id = ""
           try:
+              data = urllib.parse.urlencode({
+                  "chat_id": chat,
+                  "text": "🚀 JARVIS Fashion started!\\n⏱ Elapsed: 0:00\\n🕒 Typical estimate: 3–12 minutes (photo sourcing can take longer).\\nI’ll keep this message updated and send the final result here."
+              }).encode()
+              req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=data)
               with urllib.request.urlopen(req, timeout=20) as response:
-                  print("Telegram start notice status:", response.status)
+                  result = json.loads(response.read())
+              message_id = str((result.get("result") or {}).get("message_id", ""))
+              print("Telegram progress message created:", bool(message_id))
           except Exception as exc:
-              # Notification delivery must never prevent the actual render.
-              print("Telegram start notice unavailable:", type(exc).__name__, str(exc)[:180])
+              print("Telegram progress message unavailable:", type(exc).__name__, str(exc)[:180])
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"message_id={message_id}\\n")
+              output.write(f"started_at={started}\\n")
           PY
 
       - name: Check out JARVIS Fashion source
@@ -84,8 +91,76 @@ jobs:
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           FASHION_BRAND: JARVIS FASHION
           FASHION_TEST_ONLY: ${{ inputs.test_only }}
+          TELEGRAM_PROGRESS_MESSAGE_ID: ${{ steps.telegram_start.outputs.message_id }}
+          TELEGRAM_STARTED_AT: ${{ steps.telegram_start.outputs.started_at }}
           PYTHONUNBUFFERED: "1"
-        run: python fashion.py
+        run: |
+          set +e
+          python - <<'PY' &
+          import os, time, urllib.parse, urllib.request
+          token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+          chat = os.environ.get("TELEGRAM_CHAT_ID", "")
+          message_id = os.environ.get("TELEGRAM_PROGRESS_MESSAGE_ID", "")
+          started = int(os.environ.get("TELEGRAM_STARTED_AT", "0") or 0)
+          if token and chat and message_id and started:
+              while True:
+                  elapsed = max(0, int(time.time()) - started)
+                  mm, ss = divmod(elapsed, 60)
+                  low = max(0, 180 - elapsed)
+                  high = max(0, 720 - elapsed)
+                  if elapsed < 720:
+                      estimate = f"Estimated remaining: {low//60}:{low%60:02d}–{high//60}:{high%60:02d}"
+                  else:
+                      estimate = "Taking longer than the usual estimate; still working."
+                  text = (
+                      "🚀 JARVIS Fashion is working\\n"
+                      f"⏱ Elapsed: {mm}:{ss:02d}\\n"
+                      f"🕒 {estimate}\\n"
+                      "📸 Finding 24 unique outfit photos, then rendering and validating the Short.\\n"
+                      "Estimate is approximate and may change with photo availability."
+                  )
+                  try:
+                      data = urllib.parse.urlencode({
+                          "chat_id": chat,
+                          "message_id": message_id,
+                          "text": text
+                      }).encode()
+                      req = urllib.request.Request(
+                          f"https://api.telegram.org/bot{token}/editMessageText", data=data
+                      )
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          response.read()
+                  except Exception as exc:
+                      print("Telegram timer update unavailable:", type(exc).__name__, str(exc)[:120])
+                  time.sleep(25)
+          PY
+          TIMER_PID=$!
+          trap 'kill "$TIMER_PID" 2>/dev/null || true' EXIT
+          python fashion.py
+          RENDER_STATUS=$?
+          ELAPSED_SECONDS=$(( $(date +%s) - ${{ steps.telegram_start.outputs.started_at }} ))
+          if [ -n "${{ steps.telegram_start.outputs.message_id }}" ]; then
+            export RENDER_STATUS ELAPSED_SECONDS
+            python - <<'PY'
+          import os, urllib.parse, urllib.request
+          token = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+          chat = os.environ.get("TELEGRAM_CHAT_ID", "")
+          message_id = os.environ.get("TELEGRAM_PROGRESS_MESSAGE_ID", "")
+          elapsed = int(os.environ.get("ELAPSED_SECONDS", "0"))
+          mm, ss = divmod(elapsed, 60)
+          if token and chat and message_id:
+              status = "✅ Render completed and validated." if os.environ.get("RENDER_STATUS") == "0" else "❌ Render failed. Check the GitHub Actions logs for the exact error."
+              text = f"JARVIS Fashion\\n{status}\\n⏱ Total time: {mm}:{ss:02d}\\nThe detailed result notification is sent separately."
+              data = urllib.parse.urlencode({"chat_id": chat, "message_id": message_id, "text": text}).encode()
+              req = urllib.request.Request(f"https://api.telegram.org/bot{token}/editMessageText", data=data)
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as response:
+                      response.read()
+              except Exception as exc:
+                  print("Telegram final timer update unavailable:", type(exc).__name__, str(exc)[:120])
+          PY
+          fi
+          exit "$RENDER_STATUS"
 
       - name: Notify Telegram if the workflow failed before a successful render/upload
         if: failure() && steps.generate.outcome == 'skipped'
