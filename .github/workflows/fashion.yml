@@ -116,7 +116,7 @@ jobs:
                       "🚀 JARVIS Fashion is working\n"
                       f"⏱ Elapsed: {mm}:{ss:02d}\n"
                       f"🕒 {estimate}\n"
-                      "📸 Finding 24 unique outfit photos, then rendering and validating the Short.\n"
+                      "📸 Finding 20 unique outfit photos across 10 rounds, then rendering and validating the 39-second Short.\n"
                       "Estimate is approximate and may change with photo availability."
                   )
                   try:
