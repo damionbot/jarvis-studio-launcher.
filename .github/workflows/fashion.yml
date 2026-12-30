@@ -62,6 +62,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install Pillow google-api-python-client google-auth
 
+      - name: Validate fashion generator and metadata tests
+        working-directory: fashion-source
+        run: |
+          python -m py_compile fashion.py
+          python -m unittest discover -s tests -v
+
       - name: Generate and publish fashion Short
         id: generate
         working-directory: fashion-source
@@ -71,6 +77,7 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           FASHION_BRAND: JARVIS FASHION
           FASHION_TEST_ONLY: ${{ inputs.test_only }}
           PYTHONUNBUFFERED: "1"
