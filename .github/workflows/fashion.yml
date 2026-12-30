@@ -142,10 +142,16 @@ jobs:
           wait "$TIMER_PID" 2>/dev/null || true
           trap - EXIT
           STARTED_AT="${{ steps.telegram_start.outputs.started_at }}"
-          if ! [[ "$STARTED_AT" =~ ^[0-9]+$ ]]; then
-            STARTED_AT="$(date +%s)"
-          fi
-          ELAPSED_SECONDS=$(( $(date +%s) - STARTED_AT ))
+          export STARTED_AT
+          ELAPSED_SECONDS="$(python - <<'PY'
+          import os, time
+          try:
+              started = int(os.environ.get("STARTED_AT", ""))
+          except (TypeError, ValueError):
+              started = int(time.time())
+          print(max(0, int(time.time()) - started))
+          PY
+          )"
           if [ -n "${{ steps.telegram_start.outputs.message_id }}" ]; then
             export RENDER_STATUS ELAPSED_SECONDS
             python - <<'PY'
