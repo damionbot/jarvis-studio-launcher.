@@ -1,5 +1,5 @@
 name: JARVIS Fashion Render Validation
-# Validate portrait full-outfit photos and aesthetic relevance without Telegram credentials.
+# Log why Commons candidates fail the strict full-outfit and style relevance checks.
 
 on:
   push:
