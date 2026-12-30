@@ -1,0 +1,62 @@
+name: JARVIS Fashion This or That
+
+on:
+  workflow_dispatch:
+    inputs:
+      telegram_chat_id:
+        description: "Authorized Telegram chat for completion notice"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jarvis-fashion-short
+  cancel-in-progress: false
+
+jobs:
+  fashion:
+    if: github.actor == 'damionbot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out JARVIS Fashion source
+        uses: actions/checkout@v4
+        with:
+          repository: damionbot/jarvis-telegram-webhook
+          ref: main
+          path: fashion-source
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg and dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip
+          pip install Pillow google-api-python-client google-auth
+
+      - name: Generate and publish fashion Short
+        working-directory: fashion-source
+        env:
+          TELEGRAM_BOT_TOKEN: \${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: \${{ inputs.telegram_chat_id }}
+          YOUTUBE_CLIENT_ID: \${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: \${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: \${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          FASHION_BRAND: JARVIS FASHION
+          PYTHONUNBUFFERED: "1"
+        run: python fashion.py
+
+      - name: Upload rendered video for inspection
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-fashion-output
+          path: fashion-source/out/*.mp4
+          if-no-files-found: ignore
+          retention-days: 1
