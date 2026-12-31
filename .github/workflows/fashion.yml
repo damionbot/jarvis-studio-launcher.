@@ -55,13 +55,6 @@ jobs:
               output.write(f"started_at={started}\n")
           PY
 
-      - name: Check out JARVIS Fashion source
-        uses: actions/checkout@v4
-        with:
-          repository: damionbot/jarvis-telegram-webhook
-          ref: main
-          path: fashion-source
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -75,7 +68,6 @@ jobs:
           pip install Pillow google-api-python-client google-auth
 
       - name: Validate fashion generator and metadata tests
-        working-directory: fashion-source
         run: |
           python -m py_compile fashion.py
           python -m unittest discover -s tests -v
@@ -198,6 +190,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: jarvis-fashion-output
-          path: fashion-source/out/*.mp4
+          path: out/*.mp4
           if-no-files-found: ignore
           retention-days: 1
