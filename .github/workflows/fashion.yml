@@ -106,12 +106,12 @@ jobs:
               while True:
                   elapsed = max(0, int(time.time()) - started)
                   mm, ss = divmod(elapsed, 60)
-                  estimate = "Searching for up to 12 unique outfit photos; retrying available sources as needed."
+                  estimate = "Searching for exactly 12 unique outfit photos; retrying targeted sources as needed."
                   text = (
                       "🚀 JARVIS Fashion is working\n"
                       f"⏱ Elapsed: {mm}:{ss:02d}\n"
                       f"🕒 {estimate}\n"
-                      "📸 Finding up to 12 unique outfit photos for 6 pairs, then rendering and validating a 39-second Short. If fewer photos are available, complete pairs are used with longer pacing.\n"
+                      "📸 Finding exactly 12 unique outfit photos for 6 pairs, then rendering and validating a 39-second Short. If all 12 suitable photos are not found, the run stops without uploading.\n"
                       "Estimate is approximate and may change with photo availability."
                   )
                   try:
