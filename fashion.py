@@ -137,11 +137,11 @@ STYLE_MATCH_TERMS = {
  "classic preppy":("classic preppy","traditional preppy","prep style","classic prep"),"ivy league":("ivy league","collegiate fashion","oxford shirt","college prep"),"old money":("old money","quiet luxury","classic tailored","refined preppy"),"dark academia preppy":("dark academia preppy","dark academia","tweed blazer","scholarly fashion"),"light academia":("light academia","cream cardigan","light academic","academic fashion"),"sporty preppy":("sporty preppy","varsity jacket","preppy sportswear","athletic prep"),"coastal preppy":("coastal preppy","nautical preppy","striped sweater","coastal fashion"),"tennis preppy":("tennis preppy","tennis club fashion","pleated tennis skirt","tennis outfit"),"country club preppy":("country club preppy","cable knit","country club fashion","golf club style"),"modern preppy":("modern preppy","contemporary prep","modern collegiate","preppy outfit"),"vintage preppy":("vintage preppy","retro collegiate","vintage prep","knit vest"),"kawaii preppy":("kawaii preppy","cute collegiate","pastel preppy","kawaii fashion"),
 }
 def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
- # Search-result metadata is noisy. One generic word must never establish an aesthetic.
+ # Search-result metadata is noisy; ignore generic words as style evidence.
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
  style_key = re.sub(r"[^a-z0-9]+", " ", str(style).lower()).strip()
  style_terms = STYLE_MATCH_TERMS.get(style, (style.lower(),))
- exact_style = bool(style_key and re.search(r"\b" + re.escape(style_key).replace(r"\ ", r"\s+") + r"\b", text))
+ exact_style = bool(style_key and re.search(r"\\b" + re.escape(style_key).replace(r"\\ ", r"\\s+") + r"\\b", text))
  generic_terms = {
   "alternative fashion", "sportswear", "activewear", "monochrome",
   "pleated skirt", "baggy jeans", "graphic tee", "cardigan", "joggers",
@@ -151,16 +151,18 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  distinctive = [term for term in style_terms if len(term.split()) > 1 and term not in generic_terms]
  distinctive_hits = sum(
   1 for term in distinctive
-  if re.search(r"\b" + re.escape(term).replace(r"\ ", r"\s+") + r"\b", text)
+  if re.search(r"\\b" + re.escape(term).replace(r"\\ ", r"\\s+") + r"\\b", text)
  )
- # Unless the exact aesthetic name is present, require two independent style clues.
- style_evidence = exact_style or distinctive_hits >= 2
+ # Metadata is often incomplete: one distinctive clue is enough, not two.
+ style_evidence = exact_style or distinctive_hits >= 1
  def garment_match(garment):
   words=[w for w in re.findall(r"[a-z0-9]+", garment.lower())
          if len(w)>3 and w not in {"outfit","fashion","clothing"}]
-  return bool(words) and any(re.search(r"\b"+re.escape(w)+r"\b",text) for w in words)
- # Both requested clothing categories must be evidenced in the source metadata.
- return style_evidence and garment_match(top_name) and garment_match(bottom_name)
+  return bool(words) and any(re.search(r"\\b"+re.escape(w)+r"\\b",text) for w in words)
+ # One of the two key garment descriptions is enough to retain a candidate.
+ garment_evidence = garment_match(top_name) or garment_match(bottom_name)
+ return style_evidence and garment_evidence
+
 
 # Wikimedia Commons is queried directly: no API key, account, or paid service.
 # Each option gets its own style-specific search and every accepted image is unique.
@@ -202,7 +204,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  log(f"[fashion] {len(FALLBACK_LAYERS)}-layer fallback ladder: "+" -> ".join(FALLBACK_LAYERS))
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
-  headers={"User-Agent":"JARVISFashion/4.0 (https://github.com/damionbot/jarvis-studio-launcher; fashion-short-generator)"}
+ headers={"User-Agent":"JARVISFashion/4.0 (https://github.com/damionbot/jarvis-studio-launcher; fashion-short-generator)"}
  blocked=re.compile(r"underwear|lingerie|bikini|swimwear|nude|nudity|costume|cosplay|logo|brand advertisement|concert|live performance|stage performer|music festival|shoe store|footwear store|sneaker store|retail|product photo|product shot|flat lay|still life|headshot|close-up|fashion illustration|fashion sketch|vector art|drawing|painting|mannequin|doll|render|motorcycle|motorbike|vehicle|car show|sports match|football|basketball|wrestling",re.I)
  outfit_cues=re.compile(r"outfit|clothing|clothes|wearing|wear|attire|wardrobe|full body|full-length|dress|shirt|blouse|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|suit|apparel|garment|jumper|hoodie|flannel|denim|shorts|polo|knitwear|uniform|fashion|streetwear|sportswear|activewear|look",re.I)
  person_cues=re.compile(r"person|people|woman|women|man|men|model|portrait|street style|street fashion",re.I)
