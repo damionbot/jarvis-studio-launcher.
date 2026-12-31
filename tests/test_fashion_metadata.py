@@ -93,7 +93,7 @@ class FashionMetadataTests(unittest.TestCase):
     def test_photo_matcher_accepts_one_garment_when_style_is_clear(self):
         self.assertTrue(
             fashion.photo_matches_requested_style(
-                "Romantic goth lace fashion photograph",
+                "Woman wearing a romantic goth lace blouse outfit",
                 "romantic goth",
                 "lace blouse",
                 "flowing black skirt",
@@ -103,11 +103,41 @@ class FashionMetadataTests(unittest.TestCase):
     def test_photo_matcher_accepts_exact_style_with_both_garments(self):
         self.assertTrue(
             fashion.photo_matches_requested_style(
-                "Romantic goth outfit with lace blouse and flowing black skirt",
+                "Woman wearing a romantic goth outfit with lace blouse and flowing black skirt",
                 "romantic goth",
                 "lace blouse",
                 "flowing black skirt",
             )
+        )
+
+    def test_photo_matcher_rejects_landscape_even_when_title_mentions_goth(self):
+        self.assertFalse(
+            fashion.photo_matches_requested_style(
+                "Victorian goth fashion near a coastal landscape",
+                "victorian goth",
+                "high-neck blouse",
+                "long layered skirt",
+            )
+        )
+
+    def test_photo_matcher_accepts_family_metadata_with_person_and_garment(self):
+        self.assertTrue(
+            fashion.photo_matches_requested_style(
+                "Woman wearing a black lace outfit, goth street fashion",
+                "romantic goth",
+                "lace blouse",
+                "flowing black skirt",
+            )
+        )
+
+    def test_photo_label_does_not_invent_unseen_substyle(self):
+        self.assertEqual(
+            fashion.label_from_photo("Goth woman wearing black clothing", "victorian goth"),
+            "Goth",
+        )
+        self.assertEqual(
+            fashion.label_from_photo("Romantic goth woman wearing lace", "romantic goth"),
+            "Romantic Goth",
         )
 
     def test_photo_matcher_rejects_single_generic_style_keyword(self):
