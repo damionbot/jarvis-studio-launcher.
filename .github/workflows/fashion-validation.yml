@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - ".github/workflows/fashion-validation.yml"
+      - "fashion.py"
+      - "tests/**"
   workflow_dispatch:
 
 permissions:
