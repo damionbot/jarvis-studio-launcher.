@@ -142,17 +142,17 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
  is_goth = any(style == item[0] for item in GOTH_SUBSTYLES)
  family_terms = (
-  r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth)\\b"
+  r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth)\b"
   if is_goth else
-  r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury)\\b"
+  r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury)\b"
  )
  family_evidence = bool(re.search(family_terms, text))
  person_evidence = bool(re.search(
-  r"\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys)\\b", text
+  r"\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys)\b", text
  ))
  garment_evidence = bool(re.search(
   r"\b(shirt|blouse|top|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|"
-  r"suit|dress|shorts|polo|knitwear|hoodie|vest|blazer|clothing|clothes|outfit|attire)\\b",
+  r"suit|dress|shorts|polo|knitwear|hoodie|vest|blazer|clothing|clothes|outfit|attire)\b",
   text
  ))
  return family_evidence and person_evidence and garment_evidence
@@ -165,7 +165,7 @@ def label_from_photo(text_blob, requested_style):
  terms = STYLE_MATCH_TERMS.get(requested_style, ())
  for term in terms:
   if len(term.split()) > 1 and re.search(
-   r"\b" + re.escape(term).replace(r"\\ ", r"\s+") + r"\b", text
+   r"\b" + re.escape(term).replace(r"\ ", r"\s+") + r"\b", text
   ):
    return requested_style.title()
  family = "Goth" if any(requested_style == item[0] for item in GOTH_SUBSTYLES) else "Preppy"
@@ -231,9 +231,9 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   # needs outfit/person metadata. Broad fallback pools retain the strict
   # independent aesthetic-and-garment evidence requirement.
   metadata_match=photo_matches_requested_style(text_blob,style,top_name,bottom_name)
- # Search terms alone are not proof of image contents. Require returned metadata
-  # to support the requested substyle and describe real clothing.
-  if not metadata_match or not outfit_cues.search(text_blob):
+  # Require explicit human-subject and garment evidence in the result metadata.
+  # This blocks scenery/architecture results that happen to mention fashion.
+  if not metadata_match:
    return None
   permission_basis = license_name.lower().strip()
   if permission_basis not in license_ok and permission_basis != "user-confirmed-permission": return None
