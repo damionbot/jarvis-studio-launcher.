@@ -26,6 +26,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
+      - name: Check out Studio Launcher source
+        uses: actions/checkout@v4
+
       - name: Start Telegram progress timer
         id: telegram_start
         env:
