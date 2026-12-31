@@ -90,8 +90,8 @@ class FashionMetadataTests(unittest.TestCase):
             )
         )
 
-    def test_photo_matcher_requires_both_garment_categories(self):
-        self.assertFalse(
+    def test_photo_matcher_accepts_one_garment_when_style_is_clear(self):
+        self.assertTrue(
             fashion.photo_matches_requested_style(
                 "Romantic goth lace fashion photograph",
                 "romantic goth",
