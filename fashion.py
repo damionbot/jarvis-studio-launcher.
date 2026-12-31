@@ -540,9 +540,9 @@ def main():
  seed=int(time.time()) ^ random.SystemRandom().randint(1,2**30); rng=random.Random(seed); age=rng.choice(AGES)
  USED_PHOTOS.clear(); PHOTO_CREDITS.clear()
  # Sample six different substyles from each family without replacement.
-   preppy_picks=rng.sample(PREPPY_SUBSTYLES,ROUND_COUNT)
-   goth_picks=rng.sample(GOTH_SUBSTYLES,ROUND_COUNT)
-   styles_to_try=[item for pair in zip(preppy_picks,goth_picks) for item in pair]
+ preppy_picks=rng.sample(PREPPY_SUBSTYLES,ROUND_COUNT)
+ goth_picks=rng.sample(GOTH_SUBSTYLES,ROUND_COUNT)
+ styles_to_try=[item for pair in zip(preppy_picks,goth_picks) for item in pair]
  selected=[]
  log(f"[fashion] age={age}; PREPPY SUBSTYLES (top) vs GOTH SUBSTYLES (bottom); finding {ROUND_COUNT*2} unique photos across 20 image collections")
  for index,(style,top_name,bottom_name) in enumerate(styles_to_try):
