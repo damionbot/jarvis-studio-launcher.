@@ -141,7 +141,7 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
  style_key = re.sub(r"[^a-z0-9]+", " ", str(style).lower()).strip()
  style_terms = STYLE_MATCH_TERMS.get(style, (style.lower(),))
- exact_style = bool(style_key and re.search(r"\\b" + re.escape(style_key).replace(r"\\ ", r"\\s+") + r"\\b", text))
+ exact_style = bool(style_key and re.search(r"\b" + re.escape(style_key).replace(r"\ ", r"\s+") + r"\b", text))
  generic_terms = {
   "alternative fashion", "sportswear", "activewear", "monochrome",
   "pleated skirt", "baggy jeans", "graphic tee", "cardigan", "joggers",
@@ -151,14 +151,14 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  distinctive = [term for term in style_terms if len(term.split()) > 1 and term not in generic_terms]
  distinctive_hits = sum(
   1 for term in distinctive
-  if re.search(r"\\b" + re.escape(term).replace(r"\\ ", r"\\s+") + r"\\b", text)
+  if re.search(r"\b" + re.escape(term).replace(r"\ ", r"\s+") + r"\b", text)
  )
  # Metadata is often incomplete: one distinctive clue is enough, not two.
  style_evidence = exact_style or distinctive_hits >= 1
  def garment_match(garment):
   words=[w for w in re.findall(r"[a-z0-9]+", garment.lower())
          if len(w)>3 and w not in {"outfit","fashion","clothing"}]
-  return bool(words) and any(re.search(r"\\b"+re.escape(w)+r"\\b",text) for w in words)
+  return bool(words) and any(re.search(r"\b"+re.escape(w)+r"\b",text) for w in words)
  # One of the two key garment descriptions is enough to retain a candidate.
  garment_evidence = garment_match(top_name) or garment_match(bottom_name)
  return style_evidence and garment_evidence
