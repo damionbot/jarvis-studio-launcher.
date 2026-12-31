@@ -142,16 +142,16 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
  is_goth = any(style == item[0] for item in GOTH_SUBSTYLES)
  family_terms = (
-  r"\\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth)\\b"
+  r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth)\\b"
   if is_goth else
-  r"\\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury)\\b"
+  r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury)\\b"
  )
  family_evidence = bool(re.search(family_terms, text))
  person_evidence = bool(re.search(
-  r"\\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys)\\b", text
+  r"\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys)\\b", text
  ))
  garment_evidence = bool(re.search(
-  r"\\b(shirt|blouse|top|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|"
+  r"\b(shirt|blouse|top|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|"
   r"suit|dress|shorts|polo|knitwear|hoodie|vest|blazer|clothing|clothes|outfit|attire)\\b",
   text
  ))
@@ -165,7 +165,7 @@ def label_from_photo(text_blob, requested_style):
  terms = STYLE_MATCH_TERMS.get(requested_style, ())
  for term in terms:
   if len(term.split()) > 1 and re.search(
-   r"\\b" + re.escape(term).replace(r"\\ ", r"\\s+") + r"\\b", text
+   r"\b" + re.escape(term).replace(r"\\ ", r"\s+") + r"\b", text
   ):
    return requested_style.title()
  family = "Goth" if any(requested_style == item[0] for item in GOTH_SUBSTYLES) else "Preppy"
@@ -203,7 +203,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  # Preserve all available aesthetic-specific variants instead of silently
  # discarding all but the first; then broaden to garment and full-body searches.
  commons_queries=list(dict.fromkeys([f"{family} fashion outfit",f"{family} street style clothing","street style fashion full body outfit photograph"]))
- loc_queries=list(dict.fromkeys([f"{family} fashion outfit","people wearing {family} clothing full body photograph"]))[:2]
+ loc_queries=list(dict.fromkeys([f"{family} fashion outfit",f"people wearing {family} clothing full body photograph"]))[:2]
  log(f"[fashion] {len(FALLBACK_LAYERS)}-layer fallback ladder: "+" -> ".join(FALLBACK_LAYERS))
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
