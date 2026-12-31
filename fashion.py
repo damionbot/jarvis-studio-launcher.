@@ -167,7 +167,7 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
 def real_outfit_photo(seed,style,top_name,bottom_name):
  global OPENVERSE_LAST_REQUEST, OPENVERSE_DISABLED, COMMONS_RATE_LIMITED, COMMONS_LAST_REQUEST, LOC_LAST_REQUEST, LOC_RATE_LIMITED
  from io import BytesIO
-style_terms=STYLE_SEARCH_TERMS
+ style_terms=STYLE_SEARCH_TERMS
  queries=style_terms.get(style,[f"{style} fashion outfit clothing"])
  garment_queries=[
   f"{style} {top_name} {bottom_name} outfit",
@@ -226,7 +226,7 @@ style_terms=STYLE_SEARCH_TERMS
   # needs outfit/person metadata. Broad fallback pools retain the strict
   # independent aesthetic-and-garment evidence requirement.
   metadata_match=photo_matches_requested_style(text_blob,style,top_name,bottom_name)
-# Search terms alone are not proof of image contents. Require returned metadata
+ # Search terms alone are not proof of image contents. Require returned metadata
   # to support the requested substyle and describe real clothing.
   if not metadata_match or not outfit_cues.search(text_blob):
    return None
@@ -253,19 +253,19 @@ style_terms=STYLE_SEARCH_TERMS
   except Exception as e:
    log(f"[fashion] rejected {source} image:",title,type(e).__name__,str(e)[:100])
    return None
-# Resolve the 20 named collections against Openverse's live source registry.
-  global OPENVERSE_SOURCE_IDS
-  if OPENVERSE_SOURCE_IDS is None:
-   try:
-    stats_req=urllib.request.Request("https://api.openverse.org/v1/images/stats/",headers=headers)
-    stats=json.loads(read_url_with_retry(stats_req,timeout=30,attempts=2))
-    by_name={re.sub(r"[^a-z0-9]+","",str(x.get("display_name","")).lower()):x.get("source_name") for x in stats if x.get("source_name")}
-    OPENVERSE_SOURCE_IDS=[by_name[key] for name in OPENVERSE_SOURCE_DISPLAY_NAMES if (key:=re.sub(r"[^a-z0-9]+","",name.lower())) in by_name]
-    log(f"[fashion] Openverse sources resolved: {len(OPENVERSE_SOURCE_IDS)}/20")
-   except Exception as e:
-    OPENVERSE_SOURCE_IDS=[]
-    log("[fashion] source registry unavailable; unrestricted Openverse fallback:",type(e).__name__,str(e)[:120])
-  source_filter=",".join(OPENVERSE_SOURCE_IDS) if OPENVERSE_SOURCE_IDS else ""
+ # Resolve the 20 named collections against Openverse's live source registry.
+ global OPENVERSE_SOURCE_IDS
+ if OPENVERSE_SOURCE_IDS is None:
+  try:
+   stats_req=urllib.request.Request("https://api.openverse.org/v1/images/stats/",headers=headers)
+   stats=json.loads(read_url_with_retry(stats_req,timeout=30,attempts=2))
+   by_name={re.sub(r"[^a-z0-9]+","",str(x.get("display_name","")).lower()):x.get("source_name") for x in stats if x.get("source_name")}
+   OPENVERSE_SOURCE_IDS=[by_name[key] for name in OPENVERSE_SOURCE_DISPLAY_NAMES if (key:=re.sub(r"[^a-z0-9]+","",name.lower())) in by_name]
+   log(f"[fashion] Openverse sources resolved: {len(OPENVERSE_SOURCE_IDS)}/20")
+  except Exception as e:
+   OPENVERSE_SOURCE_IDS=[]
+   log("[fashion] source registry unavailable; unrestricted Openverse fallback:",type(e).__name__,str(e)[:120])
+ source_filter=",".join(OPENVERSE_SOURCE_IDS) if OPENVERSE_SOURCE_IDS else ""
  openverse_seen=0
  openverse_queries=list(dict.fromkeys(queries[:3]+[broad_fallback_queries[0]]))
  for query in openverse_queries:
@@ -275,9 +275,9 @@ style_terms=STYLE_SEARCH_TERMS
    if query in OPENVERSE_SEARCH_CACHE:
     payload=OPENVERSE_SEARCH_CACHE[query]
    else:
-params_dict={"q":query,"page_size":OPENVERSE_PAGE_SIZE,"license_type":"all","category":"photograph","mature":"false"}
-if source_filter: params_dict["source"]=source_filter
-params=urllib.parse.urlencode(params_dict)
+    params_dict={"q":query,"page_size":OPENVERSE_PAGE_SIZE,"license_type":"all","category":"photograph","mature":"false"}
+    if source_filter: params_dict["source"]=source_filter
+    params=urllib.parse.urlencode(params_dict)
     # Pace unique anonymous Openverse requests; cached broad searches are reused
     # across styles so one successful result pool can supply many unique options.
     wait=max(0.0,10.0-(time.monotonic()-OPENVERSE_LAST_REQUEST))
@@ -539,12 +539,12 @@ def upload(video,age,styles):
 def main():
  seed=int(time.time()) ^ random.SystemRandom().randint(1,2**30); rng=random.Random(seed); age=rng.choice(AGES)
  USED_PHOTOS.clear(); PHOTO_CREDITS.clear()
-# Sample six different substyles from each family without replacement.
-  preppy_picks=rng.sample(PREPPY_SUBSTYLES,ROUND_COUNT)
-  goth_picks=rng.sample(GOTH_SUBSTYLES,ROUND_COUNT)
-  styles_to_try=[item for pair in zip(preppy_picks,goth_picks) for item in pair]
+ # Sample six different substyles from each family without replacement.
+   preppy_picks=rng.sample(PREPPY_SUBSTYLES,ROUND_COUNT)
+   goth_picks=rng.sample(GOTH_SUBSTYLES,ROUND_COUNT)
+   styles_to_try=[item for pair in zip(preppy_picks,goth_picks) for item in pair]
  selected=[]
-log(f"[fashion] age={age}; PREPPY SUBSTYLES (top) vs GOTH SUBSTYLES (bottom); finding {ROUND_COUNT*2} unique photos across 20 image collections")
+ log(f"[fashion] age={age}; PREPPY SUBSTYLES (top) vs GOTH SUBSTYLES (bottom); finding {ROUND_COUNT*2} unique photos across 20 image collections")
  for index,(style,top_name,bottom_name) in enumerate(styles_to_try):
   pal=PALETTES[rng.randrange(len(PALETTES))]; colors=rng.sample(COLORS,2)
   try:
