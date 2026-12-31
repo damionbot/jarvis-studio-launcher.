@@ -144,7 +144,7 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  family_terms = (
   r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth)\b"
   if is_goth else
-  r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury)\b"
+  r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury|academia)\b"
  )
  family_evidence = bool(re.search(family_terms, text))
  person_evidence = bool(re.search(
@@ -204,7 +204,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  # discarding all but the first; then broaden to garment and full-body searches.
  commons_queries=list(dict.fromkeys([f"{family} fashion outfit",f"{family} street style clothing","street style fashion full body outfit photograph"]))
  loc_queries=list(dict.fromkeys([f"{family} fashion outfit",f"people wearing {family} clothing full body photograph"]))[:2]
- log(f"[fashion] {len(FALLBACK_LAYERS)}-layer fallback ladder: "+" -> ".join(FALLBACK_LAYERS))
+ log("[fashion] fallback: broad Openverse family searches -> Wikimedia Commons -> Library of Congress")
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
  headers={"User-Agent":"JARVISFashion/4.0 (https://github.com/damionbot/jarvis-studio-launcher; fashion-short-generator)"}
@@ -258,19 +258,10 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   except Exception as e:
    log(f"[fashion] rejected {source} image:",title,type(e).__name__,str(e)[:100])
    return None
- # Resolve the 20 named collections against Openverse's live source registry.
- global OPENVERSE_SOURCE_IDS
- if OPENVERSE_SOURCE_IDS is None:
-  try:
-   stats_req=urllib.request.Request("https://api.openverse.org/v1/images/stats/",headers=headers)
-   stats=json.loads(read_url_with_retry(stats_req,timeout=30,attempts=2))
-   by_name={re.sub(r"[^a-z0-9]+","",str(x.get("display_name","")).lower()):x.get("source_name") for x in stats if x.get("source_name")}
-   OPENVERSE_SOURCE_IDS=[by_name[key] for name in OPENVERSE_SOURCE_DISPLAY_NAMES if (key:=re.sub(r"[^a-z0-9]+","",name.lower())) in by_name]
-   log(f"[fashion] Openverse sources resolved: {len(OPENVERSE_SOURCE_IDS)}/20")
-  except Exception as e:
-   OPENVERSE_SOURCE_IDS=[]
-   log("[fashion] source registry unavailable; unrestricted Openverse fallback:",type(e).__name__,str(e)[:120])
- source_filter=",".join(OPENVERSE_SOURCE_IDS) if OPENVERSE_SOURCE_IDS else ""
+ # The 20 collection names remain documented, but a hard source whitelist
+ # produced empty result pages. Search the full Openverse index instead.
+ OPENVERSE_SOURCE_IDS=[]
+ log(f"[fashion] Openverse source whitelist disabled; searching the full index (20 collections catalogued)")
  openverse_seen=0
  openverse_queries=list(dict.fromkeys([f"{family} fashion outfit",f"{family} street style outfit","street style fashion outfit"]))
  for query in openverse_queries:
@@ -550,7 +541,7 @@ def main():
  goth_picks=rng.sample(GOTH_SUBSTYLES,ROUND_COUNT)
  styles_to_try=[item for pair in zip(preppy_picks,goth_picks) for item in pair]
  selected=[]
- log(f"[fashion] age={age}; PREPPY SUBSTYLES (top) vs GOTH SUBSTYLES (bottom); finding {ROUND_COUNT*2} unique photos across 20 image collections")
+ log(f"[fashion] age={age}; PREPPY SUBSTYLES (top) vs GOTH SUBSTYLES (bottom); finding {ROUND_COUNT*2} unique photos across Openverse, Commons and Library of Congress")
  for index,(style,top_name,bottom_name) in enumerate(styles_to_try):
   pal=PALETTES[rng.randrange(len(PALETTES))]; colors=rng.sample(COLORS,2)
   try:
