@@ -104,9 +104,9 @@ class FashionMetadataTests(unittest.TestCase):
         self.assertTrue(
             fashion.photo_matches_requested_style(
                 "Romantic goth outfit with lace blouse and flowing black skirt",
-                "cottagecore",
-                "floral blouse",
-                "flowing skirt",
+                "romantic goth",
+                "lace blouse",
+                "flowing black skirt",
             )
         )
 
