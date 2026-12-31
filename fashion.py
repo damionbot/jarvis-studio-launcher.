@@ -137,45 +137,51 @@ STYLE_MATCH_TERMS = {
  "classic preppy":("classic preppy","traditional preppy","prep style","classic prep"),"ivy league":("ivy league","collegiate fashion","oxford shirt","college prep"),"old money":("old money","quiet luxury","classic tailored","refined preppy"),"dark academia preppy":("dark academia preppy","dark academia","tweed blazer","scholarly fashion"),"light academia":("light academia","cream cardigan","light academic","academic fashion"),"sporty preppy":("sporty preppy","varsity jacket","preppy sportswear","athletic prep"),"coastal preppy":("coastal preppy","nautical preppy","striped sweater","coastal fashion"),"tennis preppy":("tennis preppy","tennis club fashion","pleated tennis skirt","tennis outfit"),"country club preppy":("country club preppy","cable knit","country club fashion","golf club style"),"modern preppy":("modern preppy","contemporary prep","modern collegiate","preppy outfit"),"vintage preppy":("vintage preppy","retro collegiate","vintage prep","knit vest"),"kawaii preppy":("kawaii preppy","cute collegiate","pastel preppy","kawaii fashion"),
 }
 def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
- # Search-result metadata is noisy; ignore generic words as style evidence.
+ # Require three independent metadata signals: a person, actual garments,
+ # and the correct PREPPY/GOTH family. Search terms alone are never evidence.
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
- style_key = re.sub(r"[^a-z0-9]+", " ", str(style).lower()).strip()
- style_terms = STYLE_MATCH_TERMS.get(style, (style.lower(),))
- exact_style = bool(style_key and re.search(r"\b" + re.escape(style_key).replace(r"\ ", r"\s+") + r"\b", text))
- generic_terms = {
-  "alternative fashion", "sportswear", "activewear", "monochrome",
-  "pleated skirt", "baggy jeans", "graphic tee", "cardigan", "joggers",
-  "denim jacket", "flowing skirt", "pastel outfit", "tailored casual",
-  "everyday casual", "streetwear"
- }
- distinctive = [term for term in style_terms if len(term.split()) > 1 and term not in generic_terms]
- distinctive_hits = sum(
-  1 for term in distinctive
-  if re.search(r"\b" + re.escape(term).replace(r"\ ", r"\s+") + r"\b", text)
+ is_goth = any(style == item[0] for item in GOTH_SUBSTYLES)
+ family_terms = (
+  r"\\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth)\\b"
+  if is_goth else
+  r"\\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury)\\b"
  )
- # Metadata is often incomplete: one distinctive clue is enough, not two.
- style_evidence = exact_style or distinctive_hits >= 1
- def garment_match(garment):
-  words=[w for w in re.findall(r"[a-z0-9]+", garment.lower())
-         if len(w)>3 and w not in {"outfit","fashion","clothing"}]
-  return bool(words) and any(re.search(r"\b"+re.escape(w)+r"\b",text) for w in words)
- # One of the two key garment descriptions is enough to retain a candidate.
- garment_evidence = garment_match(top_name) or garment_match(bottom_name)
- return style_evidence and garment_evidence
+ family_evidence = bool(re.search(family_terms, text))
+ person_evidence = bool(re.search(
+  r"\\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys)\\b", text
+ ))
+ garment_evidence = bool(re.search(
+  r"\\b(shirt|blouse|top|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|"
+  r"suit|dress|shorts|polo|knitwear|hoodie|vest|blazer|clothing|clothes|outfit|attire)\\b",
+  text
+ ))
+ return family_evidence and person_evidence and garment_evidence
 
+
+def label_from_photo(text_blob, requested_style):
+ # Only display a substyle when its distinguishing phrase appears in the
+ # returned metadata; otherwise fall back to the honest family-level label.
+ text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
+ terms = STYLE_MATCH_TERMS.get(requested_style, ())
+ for term in terms:
+  if len(term.split()) > 1 and re.search(
+   r"\\b" + re.escape(term).replace(r"\\ ", r"\\s+") + r"\\b", text
+  ):
+   return requested_style.title()
+ family = "Goth" if any(requested_style == item[0] for item in GOTH_SUBSTYLES) else "Preppy"
+ return family
 
 # Wikimedia Commons is queried directly: no API key, account, or paid service.
 # Each option gets its own style-specific search and every accepted image is unique.
 def real_outfit_photo(seed,style,top_name,bottom_name):
  global OPENVERSE_LAST_REQUEST, OPENVERSE_DISABLED, COMMONS_RATE_LIMITED, COMMONS_LAST_REQUEST, LOC_LAST_REQUEST, LOC_RATE_LIMITED
  from io import BytesIO
- style_terms=STYLE_SEARCH_TERMS
- queries=style_terms.get(style,[f"{style} fashion outfit clothing"])
- garment_queries=[
-  f"{style} {top_name} {bottom_name} outfit",
-  f"{top_name} {bottom_name} fashion outfit",
-  f"{style} full body clothing outfit",
- ]
+ is_goth = any(style == item[0] for item in GOTH_SUBSTYLES)
+ family = "goth" if is_goth else "preppy"
+ # Keep provider queries broad enough to return real-world photographs;
+ # family/style relevance is checked independently against result metadata.
+ queries=[f"{family} fashion outfit",f"{family} street style clothing"]
+ garment_queries=[f"{family} outfit full body",f"{family} clothing street fashion"]
  # Search the named aesthetic first, then broaden to real people wearing
  # complete everyday outfits. The final on-screen label is inferred from
  # each accepted photo's own metadata, not inherited from the failed query.
@@ -190,17 +196,14 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   "fashion model full body portrait",
   "street style fashion photography model",
  ]
- queries=list(dict.fromkeys(queries+garment_queries))[:4]
+ queries=list(dict.fromkeys(queries+garment_queries))
  openverse_query=queries[0]
  # Ten bounded fallback layers across three independently operated public indexes.
  # The ladder broadens search wording gradually; it never relaxes license checks.
  # Preserve all available aesthetic-specific variants instead of silently
  # discarding all but the first; then broaden to garment and full-body searches.
- commons_queries=list(dict.fromkeys(queries+garment_queries[1:]+broad_fallback_queries))
- loc_queries=list(dict.fromkeys(queries[:3]+[
-  "street style clothing full length photograph",
-  "people wearing everyday clothes full body photograph",
- ]))[:5]
+ commons_queries=list(dict.fromkeys([f"{family} fashion outfit",f"{family} street style clothing","street style fashion full body outfit photograph"]))
+ loc_queries=list(dict.fromkeys([f"{family} fashion outfit","people wearing {family} clothing full body photograph"]))[:2]
  log(f"[fashion] {len(FALLBACK_LAYERS)}-layer fallback ladder: "+" -> ".join(FALLBACK_LAYERS))
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
@@ -249,7 +252,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
    USED_PHOTOS.add(image_url)
    credit_label = "user-confirmed reuse permission" if permission_basis == "user-confirmed-permission" else license_name
    PHOTO_CREDITS.append(f"{author or 'Unknown author'} — {title}: {page_url} ({credit_label})")
-   actual_label=style.title()
+   actual_label=label_from_photo(text_blob,style)
    log(f"[fashion] accepted {source} photo for requested style {actual_label}: {title} ({photo.width}x{photo.height}, {license_name})")
    return photo,actual_label
   except Exception as e:
@@ -269,7 +272,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
    log("[fashion] source registry unavailable; unrestricted Openverse fallback:",type(e).__name__,str(e)[:120])
  source_filter=",".join(OPENVERSE_SOURCE_IDS) if OPENVERSE_SOURCE_IDS else ""
  openverse_seen=0
- openverse_queries=list(dict.fromkeys(queries[:3]+[broad_fallback_queries[0]]))
+ openverse_queries=list(dict.fromkeys([f"{family} fashion outfit",f"{family} street style outfit","street style fashion outfit"]))
  for query in openverse_queries:
   if OPENVERSE_DISABLED and query not in OPENVERSE_SEARCH_CACHE:
    continue
@@ -277,8 +280,9 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
    if query in OPENVERSE_SEARCH_CACHE:
     payload=OPENVERSE_SEARCH_CACHE[query]
    else:
-    params_dict={"q":query,"page_size":OPENVERSE_PAGE_SIZE,"license_type":"all","category":"photograph","mature":"false"}
-    if source_filter: params_dict["source"]=source_filter
+    # Do not constrain Openverse to a source whitelist: it was resolving but
+    # returning zero results. Search the full index, then apply our own gates.
+    params_dict={"q":query,"page_size":OPENVERSE_PAGE_SIZE,"license_type":"all","mature":"false"}
     params=urllib.parse.urlencode(params_dict)
     # Pace unique anonymous Openverse requests; cached broad searches are reused
     # across styles so one successful result pool can supply many unique options.
@@ -319,7 +323,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  # Commons remains a secondary fallback, but searches are broad and are no longer the only provider.
  commons_seen=0
  for query in commons_queries:
-  params=urllib.parse.urlencode({"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":50,"format":"json"})
+  params=urllib.parse.urlencode({"action":"query","list":"search","srsearch":query,"srnamespace":6,"srlimit":25,"format":"json"})
   if COMMONS_RATE_LIMITED and query not in COMMONS_SEARCH_CACHE:
    log("[fashion] Commons is rate-limited; using only already-cached results for this style.")
    break
