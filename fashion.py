@@ -69,25 +69,19 @@ COMMONS_DETAIL_CACHE={}
 COMMONS_RATE_LIMITED=False
 AGES=["12","13","14","15","16","17","18+"]
 PALETTES=[("#f5c7d9","#d9c9f7"),("#c9dff4","#eac8e8"),("#f4d4bd","#d7d8f5"),("#cce9df","#f0d2e5"),("#e8d5f5","#c9e5f1")]
-STYLES=[
-("soft academia","knit cardigan","pleated skirt"),("dark academia","tailored blazer","wide-leg trousers"),
-("sporty pastel","zip hoodie","wide joggers"),("streetwear","oversized sweatshirt","cargo trousers"),
-("coquette","ribbon blouse","pleated skirt"),("grunge","layered flannel","distressed denim"),
-("summer clean","linen shirt","tailored shorts"),("preppy","striped polo","straight trousers"),
-("cozy layers","soft sweater","straight jeans"),("minimalist chic","neutral top","wide-leg pants"),
-("cottagecore","floral blouse","flowing skirt"),("goth","black layered top","dark long skirt"),
-("emo","graphic band tee","black skinny jeans"),("y2k","fitted baby tee","low-rise cargo pants"),
-("old money","knit polo","tailored trousers"),("skater","loose graphic tee","baggy jeans"),
-("techwear","utility jacket","tapered cargo pants"),("balletcore","wrap cardigan","soft skirt"),
-("indie sleaze","leather jacket","dark denim"),("vintage denim","denim jacket","straight jeans"),
-("casual chic","structured shirt","tailored pants"),("varsity","letterman jacket","relaxed jeans"),
-("boho","embroidered blouse","wide-leg trousers"),("punk","checked overshirt","ripped black jeans"),
-("classic casual","crewneck sweater","straight jeans"),("denim casual","denim jacket","straight jeans"),
-("athleisure","zip-up jacket","joggers"),("monochrome","black fitted top","wide-leg trousers"),
-("retro casual","graphic tee","high-waist jeans"),("soft girl","pastel cardigan","pleated skirt"),
-("urban casual","oversized hoodie","cargo pants"),("smart casual","button-up shirt","tailored trousers"),
-("summer streetwear","graphic tee","cargo shorts"),("layered streetwear","oversized jacket","baggy jeans"),
-("romantic casual","floral blouse","midi skirt"),("classic preppy","knit vest","pleated trousers")]
+# Broad substyle catalogue; six unique head-to-head rounds per video.
+GOTH_SUBSTYLES = [
+ ("classic goth","black fitted top","long dark skirt"),("romantic goth","lace blouse","flowing black skirt"),("victorian goth","high-neck blouse","long layered skirt"),("cyber goth","mesh top","utility cargo trousers"),("pastel goth","pastel top","black pleated skirt"),("nu goth","minimal black top","black wide-leg trousers"),("mall goth","band graphic tee","plaid trousers"),("deathrock","distressed black top","ripped skinny jeans"),("gothic lolita","lace blouse","bell-shaped skirt"),("witchy goth","flowing black blouse","layered black skirt"),("vampire goth","velvet top","long dark skirt"),("corporate goth","black blazer","tailored black trousers"),
+]
+PREPPY_SUBSTYLES = [
+ ("classic preppy","striped polo","straight trousers"),("ivy league","oxford shirt","chino trousers"),("old money","knit polo","tailored trousers"),("dark academia preppy","tweed blazer","pleated trousers"),("light academia","cream cardigan","pleated skirt"),("sporty preppy","varsity jacket","tennis skirt"),("coastal preppy","striped sweater","linen trousers"),("tennis preppy","polo shirt","pleated tennis skirt"),("country club preppy","cable-knit sweater","tailored shorts"),("modern preppy","button-up shirt","straight trousers"),("vintage preppy","knit vest","pleated trousers"),("kawaii preppy","pastel cardigan","pleated skirt"),
+]
+STYLE_SEARCH_TERMS = {
+ "classic goth":["classic goth fashion outfit","traditional goth black outfit","goth street style full body"],"romantic goth":["romantic goth lace outfit","romantic gothic fashion full body","lace black skirt goth outfit"],"victorian goth":["victorian goth fashion outfit","gothic victorian blouse skirt","victorian gothic street fashion"],"cyber goth":["cybergoth fashion outfit","cyber goth cargo outfit","cybergoth streetwear full body"],"pastel goth":["pastel goth fashion outfit","pastel black gothic outfit","pastel goth street style"],"nu goth":["nu goth fashion outfit","minimal goth black clothing","modern goth streetwear outfit"],"mall goth":["mall goth fashion outfit","mall goth band tee outfit","2000s goth alternative clothing"],"deathrock":["deathrock fashion outfit","deathrock punk goth clothing","deathrock street style"],"gothic lolita":["gothic lolita fashion outfit","black gothic lolita blouse skirt","gothic lolita street fashion"],"witchy goth":["witchy goth fashion outfit","witchy black layered clothing","witch goth street style"],"vampire goth":["vampire goth fashion outfit","dark velvet gothic outfit","vampire aesthetic clothing"],"corporate goth":["corporate goth fashion outfit","goth office wear black blazer","professional goth clothing"],
+ "classic preppy":["classic preppy fashion outfit","traditional preppy polo trousers","classic prep style full body"],"ivy league":["ivy league fashion outfit","oxford shirt chinos outfit","collegiate preppy street style"],"old money":["old money fashion outfit","quiet luxury tailored outfit","classic knit polo trousers"],"dark academia preppy":["dark academia preppy outfit","tweed blazer pleated trousers","scholarly preppy fashion"],"light academia":["light academia outfit","cream cardigan pleated skirt","light academic fashion"],"sporty preppy":["sporty preppy outfit","varsity jacket tennis skirt","preppy sportswear fashion"],"coastal preppy":["coastal preppy outfit","striped sweater linen trousers","nautical preppy fashion"],"tennis preppy":["tennis preppy outfit","polo pleated tennis skirt","tennis club fashion"],"country club preppy":["country club preppy outfit","cable knit tailored shorts","country club fashion"],"modern preppy":["modern preppy outfit","button up shirt straight trousers","contemporary prep style"],"vintage preppy":["vintage preppy outfit","knit vest pleated trousers","retro collegiate fashion"],"kawaii preppy":["kawaii preppy outfit","pastel cardigan pleated skirt","cute collegiate fashion"],
+}
+OPENVERSE_SOURCE_DISPLAY_NAMES = ["Flickr","Wikimedia Commons","Europeana","StockSnap.io","Nappy","WOCinTech Chat","WP Photo Directory","Brooklyn Museum","Cleveland Museum of Art","Digitalt Museum","Finnish Heritage Agency","Finnish Satakunnan Museum","Smithsonian Institution: Smithsonian American Art Museum","Smithsonian Institution: Smithsonian Gardens","Smithsonian Institution: Smithsonian Libraries","Wellcome Collection","Metropolitan Museum of Art","Museums Victoria","National Gallery of Denmark (SMK)","New York Public Library"]
+OPENVERSE_SOURCE_IDS = None
 COLORS=["#f2c6d5","#b8cde5","#d7c8ed","#e6d7bf","#b8d9cd","#d7aeb7","#c4c4d8","#f0d8a9","#8ea8c8","#d4b8a5"]
 
 def log(*a): print(*a,flush=True)
@@ -139,44 +133,9 @@ def sparkles(im,seed,n):
 # Metadata relevance is a hard gate: broad search results must still describe
 # the requested aesthetic or both parts of the requested outfit.
 STYLE_MATCH_TERMS = {
- "soft academia": ("soft academia", "academia", "academic", "cardigan", "pleated skirt", "preppy"),
- "dark academia": ("dark academia", "academic", "tweed", "brown blazer", "tailored blazer", "vintage scholarly"),
- "sporty pastel": ("sporty pastel", "pastel sportswear", "pastel activewear", "athleisure", "joggers", "sportswear"),
- "streetwear": ("streetwear", "urban fashion", "oversized sweatshirt", "cargo trousers", "cargo pants", "baggy jeans"),
- "coquette": ("coquette", "bow", "ribbon", "lace blouse", "feminine pastel", "ballet pink"),
- "grunge": ("grunge", "flannel", "plaid", "distressed denim", "alternative fashion"),
- "summer clean": ("summer outfit", "linen shirt", "tailored shorts", "summer fashion", "lightweight linen"),
- "preppy": ("preppy", "polo shirt", "college style", "pleated", "varsity"),
- "cozy layers": ("cozy layers", "knit sweater", "cardigan", "layered sweater", "jumper"),
- "minimalist chic": ("minimalist", "minimal chic", "neutral outfit", "monochrome", "clean lines"),
- "cottagecore": ("cottagecore", "prairie", "floral blouse", "embroidered", "flowing skirt"),
- "goth": ("goth", "gothic", "dark alternative", "black layered", "punk"),
- "emo": ("emo", "scene fashion", "alternative youth fashion", "band tee", "black skinny jeans"),
- "y2k": ("y2k", "2000s fashion", "early 2000s", "baby tee", "low rise", "low-rise"),
- "old money": ("old money", "quiet luxury", "classic tailored", "knit polo", "refined preppy"),
- "skater": ("skater", "skateboarding fashion", "baggy jeans", "graphic tee", "skate streetwear"),
- "techwear": ("techwear", "technical jacket", "utility wear", "utility jacket", "functional fashion"),
- "balletcore": ("balletcore", "ballet inspired", "wrap cardigan", "ballet flats", "soft feminine"),
- "indie sleaze": ("indie sleaze", "indie rock", "leather jacket", "rock street style"),
- "vintage denim": ("vintage denim", "denim jacket", "vintage jeans", "retro denim"),
- "casual chic": ("casual chic", "smart casual", "structured shirt", "tailored casual"),
- "varsity": ("varsity", "letterman jacket", "college jacket", "college streetwear"),
- "boho": ("boho", "bohemian", "embroidered blouse", "flowing skirt", "boho fashion"),
- "punk": ("punk", "punk fashion", "alternative street style", "checked overshirt"),
- "classic casual": ("classic casual", "crewneck sweater", "everyday casual", "jeans outfit"),
- "denim casual": ("denim casual", "denim jacket", "denim outfit", "jeans fashion"),
- "athleisure": ("athleisure", "joggers", "sportswear", "zip jacket", "activewear"),
- "monochrome": ("monochrome", "black and white outfit", "single colour outfit", "minimal black"),
- "retro casual": ("retro casual", "retro graphic tee", "vintage casual", "retro street fashion"),
- "soft girl": ("soft girl", "pastel cardigan", "pastel outfit", "cute pastel"),
- "urban casual": ("urban casual", "urban streetwear", "oversized hoodie", "cargo pants"),
- "smart casual": ("smart casual", "button up shirt", "tailored trousers", "tailored casual"),
- "summer streetwear": ("summer streetwear", "graphic tee", "cargo shorts", "warm weather streetwear"),
- "layered streetwear": ("layered streetwear", "oversized jacket", "baggy jeans", "layered urban"),
- "romantic casual": ("romantic casual", "floral blouse", "midi skirt", "soft feminine"),
- "classic preppy": ("classic preppy", "knit vest", "pleated trousers", "college casual"),
+ "classic goth":("classic goth","traditional goth","gothic fashion","black layered"),"romantic goth":("romantic goth","romantic gothic","lace gothic","black lace"),"victorian goth":("victorian goth","victorian gothic","high neck blouse","victorian fashion"),"cyber goth":("cyber goth","cybergoth","neon cyber","cyber alternative"),"pastel goth":("pastel goth","pastel gothic","pastel black","goth pastel"),"nu goth":("nu goth","minimal goth","modern goth","minimal black"),"mall goth":("mall goth","band tee","2000s goth","alternative youth"),"deathrock":("deathrock","death rock","goth punk","deathrock fashion"),"gothic lolita":("gothic lolita","goth lolita","lolita fashion","gothic lace"),"witchy goth":("witchy goth","witch goth","witch fashion","occult fashion"),"vampire goth":("vampire goth","vampire aesthetic","dark velvet","gothic velvet"),"corporate goth":("corporate goth","goth office wear","professional goth","black blazer"),
+ "classic preppy":("classic preppy","traditional preppy","prep style","classic prep"),"ivy league":("ivy league","collegiate fashion","oxford shirt","college prep"),"old money":("old money","quiet luxury","classic tailored","refined preppy"),"dark academia preppy":("dark academia preppy","dark academia","tweed blazer","scholarly fashion"),"light academia":("light academia","cream cardigan","light academic","academic fashion"),"sporty preppy":("sporty preppy","varsity jacket","preppy sportswear","athletic prep"),"coastal preppy":("coastal preppy","nautical preppy","striped sweater","coastal fashion"),"tennis preppy":("tennis preppy","tennis club fashion","pleated tennis skirt","tennis outfit"),"country club preppy":("country club preppy","cable knit","country club fashion","golf club style"),"modern preppy":("modern preppy","contemporary prep","modern collegiate","preppy outfit"),"vintage preppy":("vintage preppy","retro collegiate","vintage prep","knit vest"),"kawaii preppy":("kawaii preppy","cute collegiate","pastel preppy","kawaii fashion"),
 }
-
 def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  # Search-result metadata is noisy. One generic word must never establish an aesthetic.
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
@@ -208,46 +167,7 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
 def real_outfit_photo(seed,style,top_name,bottom_name):
  global OPENVERSE_LAST_REQUEST, OPENVERSE_DISABLED, COMMONS_RATE_LIMITED, COMMONS_LAST_REQUEST, LOC_LAST_REQUEST, LOC_RATE_LIMITED
  from io import BytesIO
- style_terms={
-  "soft academia":["cardigan outfit","pleated skirt fashion","academic preppy clothing"],
-  "dark academia":["tweed blazer outfit","dark academic clothing","tailored vintage fashion"],
-  "sporty pastel":["pastel sportswear outfit","athleisure hoodie joggers","pastel activewear clothing"],
-  "streetwear":["streetwear outfit full body","oversized sweatshirt cargo pants","urban fashion clothing"],
-  "coquette":["coquette outfit bow ribbon clothing","feminine lace blouse skirt","pastel bow fashion outfit"],
-  "grunge":["grunge fashion outfit clothing","plaid flannel jeans outfit","alternative layered clothing"],
-  "summer clean":["linen summer outfit clothing","minimal summer shirt shorts outfit","summer casual fashion"],
-  "preppy":["preppy fashion outfit clothing","polo shirt trousers outfit","college style clothing full body"],
-  "cozy layers":["knit sweater jeans outfit","cardigan layered clothing","cozy winter fashion outfit"],
-  "minimalist chic":["minimalist neutral outfit clothing","monochrome fashion full body","simple tailored outfit"],
-  "cottagecore":["cottagecore floral outfit clothing","prairie dress fashion","embroidered blouse skirt outfit"],
-  "goth":["goth fashion outfit clothing","gothic black layered outfit","dark alternative street fashion"],
-  "emo":["emo fashion outfit clothing","scene alternative outfit","emo street style clothing"],
-  "y2k":["Y2K 2000s fashion outfit clothing","baby tee cargo pants outfit","2000s street fashion"],
-  "old money":["classic tailored outfit clothing","quiet luxury fashion outfit","knit polo tailored trousers"],
-  "skater":["skater fashion outfit clothing","skateboarding streetwear outfit","baggy jeans graphic tee outfit"],
-  "techwear":["techwear streetwear outfit","utility fashion clothing","functional utility wear","technical jacket cargo pants"],
-  "balletcore":["balletcore fashion outfit clothing","wrap cardigan skirt outfit","ballet inspired street fashion"],
-  "indie sleaze":["indie sleaze fashion outfit clothing","leather jacket denim outfit","indie rock street style"],
-  "vintage denim":["vintage denim outfit clothing","denim jacket jeans fashion","vintage jeans street style"],
-  "casual chic":["casual chic outfit clothing","smart casual tailored fashion","structured shirt trousers outfit"],
-  "varsity":["varsity jacket outfit clothing","letterman jacket jeans fashion","college streetwear outfit"],
-  "boho":["bohemian fashion outfit clothing","embroidered blouse boho outfit","boho flowing skirt fashion"],
-  "punk":["punk fashion outfit clothing","punk street style outfit","checked overshirt alternative fashion"],
-  "classic casual":["classic casual outfit","crewneck sweater jeans outfit","everyday fashion clothing"],
-  "denim casual":["denim jacket jeans outfit","denim street style clothing","casual denim fashion"],
-  "athleisure":["athleisure outfit clothing","zip jacket joggers fashion","sportswear casual outfit"],
-  "monochrome":["monochrome outfit fashion","black neutral clothing outfit","minimal black street style"],
-  "retro casual":["retro graphic tee jeans outfit","vintage casual clothing","retro street fashion"],
-  "soft girl":["soft girl pastel outfit","pastel cardigan skirt fashion","cute pastel clothing outfit"],
-  "urban casual":["urban casual streetwear outfit","oversized hoodie cargo pants","everyday street style"],
-  "smart casual":["smart casual outfit clothing","button-up shirt trousers fashion","tailored casual wear"],
-  "summer streetwear":["summer streetwear outfit","graphic tee cargo shorts","warm weather urban fashion"],
-  "layered streetwear":["layered streetwear outfit","oversized jacket baggy jeans","urban layered clothing"],
-  "romantic casual":["romantic floral blouse outfit","midi skirt fashion clothing","soft feminine casual style"],
-  "classic preppy":["classic preppy outfit","knit vest pleated trousers","college casual fashion"]
- }
- # Keep several targeted variants for the fallback providers. Openverse gets
- # two paced requests per style; Commons and LoC get additional targeted searches.
+style_terms=STYLE_SEARCH_TERMS
  queries=style_terms.get(style,[f"{style} fashion outfit clothing"])
  garment_queries=[
   f"{style} {top_name} {bottom_name} outfit",
@@ -282,7 +202,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  log(f"[fashion] {len(FALLBACK_LAYERS)}-layer fallback ladder: "+" -> ".join(FALLBACK_LAYERS))
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
- headers={"User-Agent":"JARVISFashion/3.0 (https://github.com/damionbot/jarvis-telegram-webhook; fashion-short-generator)"}
+  headers={"User-Agent":"JARVISFashion/4.0 (https://github.com/damionbot/jarvis-studio-launcher; fashion-short-generator)"}
  blocked=re.compile(r"underwear|lingerie|bikini|swimwear|nude|nudity|costume|cosplay|logo|brand advertisement|concert|live performance|stage performer|music festival|shoe store|footwear store|sneaker store|retail|product photo|product shot|flat lay|still life|headshot|close-up|fashion illustration|fashion sketch|vector art|drawing|painting|mannequin|doll|render|motorcycle|motorbike|vehicle|car show|sports match|football|basketball|wrestling",re.I)
  outfit_cues=re.compile(r"outfit|clothing|clothes|wearing|wear|attire|wardrobe|full body|full-length|dress|shirt|blouse|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|suit|apparel|garment|jumper|hoodie|flannel|denim|shorts|polo|knitwear|uniform|fashion|streetwear|sportswear|activewear|look",re.I)
  person_cues=re.compile(r"person|people|woman|women|man|men|model|portrait|street style|street fashion",re.I)
@@ -306,15 +226,9 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   # needs outfit/person metadata. Broad fallback pools retain the strict
   # independent aesthetic-and-garment evidence requirement.
   metadata_match=photo_matches_requested_style(text_blob,style,top_name,bottom_name)
-  targeted_query=bool(search_query and search_query not in broad_fallback_queries)
-  # For explicitly targeted searches (for example "preppy fashion outfit"
-  # or "goth fashion outfit"), trust the query relevance when provider metadata
-  # is sparse. Continue to reject unsafe/irrelevant categories above, and keep
-  # broad fallback searches dependent on their own descriptive metadata.
-  targeted_match=targeted_query and bool(outfit_cues.search(search_query) or person_cues.search(search_query))
-  if not metadata_match and not targeted_match:
-   return None
-  if not targeted_query and not outfit_cues.search(text_blob) and not (broad_search and person_cues.search(text_blob)):
+# Search terms alone are not proof of image contents. Require returned metadata
+  # to support the requested substyle and describe real clothing.
+  if not metadata_match or not outfit_cues.search(text_blob):
    return None
   permission_basis = license_name.lower().strip()
   if permission_basis not in license_ok and permission_basis != "user-confirmed-permission": return None
@@ -339,8 +253,19 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   except Exception as e:
    log(f"[fashion] rejected {source} image:",title,type(e).__name__,str(e)[:100])
    return None
- # Openverse is the primary multi-provider search: anonymous access, no account or API key.
- # Its index aggregates openly licensed images from multiple repositories.
+# Resolve the 20 named collections against Openverse's live source registry.
+  global OPENVERSE_SOURCE_IDS
+  if OPENVERSE_SOURCE_IDS is None:
+   try:
+    stats_req=urllib.request.Request("https://api.openverse.org/v1/images/stats/",headers=headers)
+    stats=json.loads(read_url_with_retry(stats_req,timeout=30,attempts=2))
+    by_name={re.sub(r"[^a-z0-9]+","",str(x.get("display_name","")).lower()):x.get("source_name") for x in stats if x.get("source_name")}
+    OPENVERSE_SOURCE_IDS=[by_name[key] for name in OPENVERSE_SOURCE_DISPLAY_NAMES if (key:=re.sub(r"[^a-z0-9]+","",name.lower())) in by_name]
+    log(f"[fashion] Openverse sources resolved: {len(OPENVERSE_SOURCE_IDS)}/20")
+   except Exception as e:
+    OPENVERSE_SOURCE_IDS=[]
+    log("[fashion] source registry unavailable; unrestricted Openverse fallback:",type(e).__name__,str(e)[:120])
+  source_filter=",".join(OPENVERSE_SOURCE_IDS) if OPENVERSE_SOURCE_IDS else ""
  openverse_seen=0
  openverse_queries=list(dict.fromkeys(queries[:3]+[broad_fallback_queries[0]]))
  for query in openverse_queries:
@@ -350,7 +275,9 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
    if query in OPENVERSE_SEARCH_CACHE:
     payload=OPENVERSE_SEARCH_CACHE[query]
    else:
-    params=urllib.parse.urlencode({"q":query,"page_size":OPENVERSE_PAGE_SIZE,"license_type":"all","category":"photograph","mature":"false"})
+params_dict={"q":query,"page_size":OPENVERSE_PAGE_SIZE,"license_type":"all","category":"photograph","mature":"false"}
+if source_filter: params_dict["source"]=source_filter
+params=urllib.parse.urlencode(params_dict)
     # Pace unique anonymous Openverse requests; cached broad searches are reused
     # across styles so one successful result pool can supply many unique options.
     wait=max(0.0,10.0-(time.monotonic()-OPENVERSE_LAST_REQUEST))
@@ -612,15 +539,12 @@ def upload(video,age,styles):
 def main():
  seed=int(time.time()) ^ random.SystemRandom().randint(1,2**30); rng=random.Random(seed); age=rng.choice(AGES)
  USED_PHOTOS.clear(); PHOTO_CREDITS.clear()
- # Every comparison is a fixed, high-contrast PREPPY vs GOTH matchup.
- # The upper card is always Preppy; the lower card is always Goth.
- style_options={
-  "preppy": ("preppy","striped polo","straight trousers"),
-  "goth": ("goth","black layered top","dark long skirt"),
- }
- styles_to_try=[style_options["preppy"],style_options["goth"]]*ROUND_COUNT
+# Sample six different substyles from each family without replacement.
+  preppy_picks=rng.sample(PREPPY_SUBSTYLES,ROUND_COUNT)
+  goth_picks=rng.sample(GOTH_SUBSTYLES,ROUND_COUNT)
+  styles_to_try=[item for pair in zip(preppy_picks,goth_picks) for item in pair]
  selected=[]
- log(f"[fashion] age={age}; fixed matchup: PREPPY (top) vs GOTH (bottom); finding {ROUND_COUNT*2} unique real outfit photos for {ROUND_COUNT} pairs")
+log(f"[fashion] age={age}; PREPPY SUBSTYLES (top) vs GOTH SUBSTYLES (bottom); finding {ROUND_COUNT*2} unique photos across 20 image collections")
  for index,(style,top_name,bottom_name) in enumerate(styles_to_try):
   pal=PALETTES[rng.randrange(len(PALETTES))]; colors=rng.sample(COLORS,2)
   try:
