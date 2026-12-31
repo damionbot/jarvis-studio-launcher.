@@ -74,7 +74,6 @@ jobs:
 
       - name: Generate and publish fashion Short
         id: generate
-        working-directory: fashion-source
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ inputs.telegram_chat_id }}
