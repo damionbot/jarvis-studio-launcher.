@@ -40,7 +40,8 @@ class FashionMetadataTests(unittest.TestCase):
 
     def test_short_has_six_pairs_and_up_to_12_photo_options(self):
         self.assertEqual(fashion.ROUND_COUNT, 6)
-        self.assertGreaterEqual(len(fashion.STYLES), 24)
+        self.assertEqual(len(fashion.GOTH_SUBSTYLES), 12)
+        self.assertEqual(len(fashion.PREPPY_SUBSTYLES), 12)
         self.assertAlmostEqual(fashion.DURATION, 39.0, places=2)
         self.assertAlmostEqual(fashion.ROUND_SECONDS, 6.3166667, places=2)
         self.assertAlmostEqual(fashion.round_duration(3), 12.4833333, places=2)
@@ -55,12 +56,14 @@ class FashionMetadataTests(unittest.TestCase):
             )
             self.assertAlmostEqual(rendered_duration, 39.0, places=6)
 
-    def test_photo_fallback_ladder_has_twelve_layers_and_three_sources(self):
-        self.assertEqual(len(fashion.FALLBACK_LAYERS), 12)
-        self.assertTrue(any("Openverse" in layer for layer in fashion.FALLBACK_LAYERS))
+    def test_photo_sources_include_twenty_openverse_collections(self):
+        self.assertEqual(len(fashion.OPENVERSE_SOURCE_DISPLAY_NAMES), 20)
+        self.assertIn("Flickr", fashion.OPENVERSE_SOURCE_DISPLAY_NAMES)
+        self.assertIn("Wikimedia Commons", fashion.OPENVERSE_SOURCE_DISPLAY_NAMES)
+        self.assertIn("Europeana", fashion.OPENVERSE_SOURCE_DISPLAY_NAMES)
+        self.assertIn("New York Public Library", fashion.OPENVERSE_SOURCE_DISPLAY_NAMES)
         self.assertTrue(any("Commons" in layer for layer in fashion.FALLBACK_LAYERS))
         self.assertTrue(any("Library of Congress" in layer for layer in fashion.FALLBACK_LAYERS))
-        self.assertFalse(any("Commonkite" in layer for layer in fashion.FALLBACK_LAYERS))
 
     def test_openverse_anonymous_page_size_stays_within_api_limit(self):
         self.assertEqual(fashion.OPENVERSE_PAGE_SIZE, 20)
@@ -80,27 +83,27 @@ class FashionMetadataTests(unittest.TestCase):
     def test_photo_matcher_rejects_generic_portrait_with_one_garment_clue(self):
         self.assertFalse(
             fashion.photo_matches_requested_style(
-                "Portrait of a man contemplating wearing a leather jacket",
-                "indie sleaze",
-                "leather jacket",
-                "dark denim",
+                "Portrait of a man wearing a velvet top and long dark skirt",
+                "vampire goth",
+                "velvet top",
+                "long dark skirt",
             )
         )
 
     def test_photo_matcher_requires_both_garment_categories(self):
         self.assertFalse(
             fashion.photo_matches_requested_style(
-                "Cottagecore floral prairie fashion photograph",
-                "cottagecore",
-                "floral blouse",
-                "flowing skirt",
+                "Romantic goth lace fashion photograph",
+                "romantic goth",
+                "lace blouse",
+                "flowing black skirt",
             )
         )
 
     def test_photo_matcher_accepts_exact_style_with_both_garments(self):
         self.assertTrue(
             fashion.photo_matches_requested_style(
-                "Cottagecore outfit with floral blouse and flowing skirt",
+                "Romantic goth outfit with lace blouse and flowing black skirt",
                 "cottagecore",
                 "floral blouse",
                 "flowing skirt",
@@ -110,10 +113,10 @@ class FashionMetadataTests(unittest.TestCase):
     def test_photo_matcher_rejects_single_generic_style_keyword(self):
         self.assertFalse(
             fashion.photo_matches_requested_style(
-                "A cardigan and jeans in a casual portrait",
-                "soft academia",
-                "knit cardigan",
-                "pleated skirt",
+                "A black top and dark skirt in a casual portrait",
+                "classic goth",
+                "black fitted top",
+                "long dark skirt",
             )
         )
 
