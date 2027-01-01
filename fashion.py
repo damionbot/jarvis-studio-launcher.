@@ -180,8 +180,10 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  family = "goth" if is_goth else "preppy"
  # Keep provider queries broad enough to return real-world photographs;
  # family/style relevance is checked independently against result metadata.
- queries=[f"{family} fashion outfit",f"{family} street style clothing"]
- garment_queries=[f"{family} outfit full body",f"{family} clothing street fashion"]
+ # Search each requested substyle first; generic family-only queries repeatedly
+ # returned the same small pool with weak aesthetic evidence.
+ style_queries=STYLE_SEARCH_TERMS.get(style, [])
+ queries=list(dict.fromkeys(style_queries+[f"{family} fashion outfit",f"{family} street style clothing",f"{family} outfit full body",f"{family} clothing street fashion"]))
  # Search the named aesthetic first, then broaden to real people wearing
  # complete everyday outfits. The final on-screen label is inferred from
  # each accepted photo's own metadata, not inherited from the failed query.
@@ -196,14 +198,13 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   "fashion model full body portrait",
   "street style fashion photography model",
  ]
- queries=list(dict.fromkeys(queries+garment_queries))
  openverse_query=queries[0]
  # Ten bounded fallback layers across three independently operated public indexes.
  # The ladder broadens search wording gradually; it never relaxes license checks.
  # Preserve all available aesthetic-specific variants instead of silently
  # discarding all but the first; then broaden to garment and full-body searches.
- commons_queries=list(dict.fromkeys([f"{family} fashion outfit",f"{family} street style clothing","street style fashion full body outfit photograph"]))
- loc_queries=list(dict.fromkeys([f"{family} fashion outfit",f"people wearing {family} clothing full body photograph"]))[:2]
+ commons_queries=list(dict.fromkeys(style_queries+[f"{family} fashion outfit",f"{family} street style clothing","street style fashion full body outfit photograph"]))
+ loc_queries=list(dict.fromkeys(style_queries[:2]+[f"{family} fashion outfit",f"people wearing {family} clothing full body photograph"]))[:4]
  log("[fashion] fallback: broad Openverse family searches -> Wikimedia Commons -> Library of Congress")
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
@@ -263,7 +264,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  OPENVERSE_SOURCE_IDS=[]
  log(f"[fashion] Openverse source whitelist disabled; searching the full index (20 collections catalogued)")
  openverse_seen=0
- openverse_queries=list(dict.fromkeys([f"{family} fashion outfit",f"{family} street style outfit","street style fashion outfit"]))
+ openverse_queries=list(dict.fromkeys(style_queries+[f"{family} fashion outfit",f"{family} street style outfit","street style fashion outfit"]))
  for query in openverse_queries:
   if OPENVERSE_DISABLED and query not in OPENVERSE_SEARCH_CACHE:
    continue
