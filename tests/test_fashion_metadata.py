@@ -59,8 +59,8 @@ class FashionMetadataTests(unittest.TestCase):
     def test_legacy_openverse_collection_catalogue_is_not_provider_count(self):
         self.assertEqual(len(fashion.OPENVERSE_SOURCE_DISPLAY_NAMES), 20)
         import fashion_sources
-        self.assertEqual(len(fashion_sources.PROVIDERS), 4)
-        self.assertEqual(len({name for name, _ in fashion_sources.PROVIDERS}), 4)
+        self.assertEqual(len(fashion_sources.PROVIDERS), 5)
+        self.assertEqual(len({name for name, _ in fashion_sources.PROVIDERS}), 5)
         self.assertIn("Flickr", fashion.OPENVERSE_SOURCE_DISPLAY_NAMES)
         self.assertIn("Wikimedia Commons", fashion.OPENVERSE_SOURCE_DISPLAY_NAMES)
         self.assertIn("Europeana", fashion.OPENVERSE_SOURCE_DISPLAY_NAMES)
@@ -72,9 +72,10 @@ class FashionMetadataTests(unittest.TestCase):
     def test_independent_stock_sources_are_real_optional_providers(self):
         import fashion_sources
         names = {name for name, _ in fashion_sources.PROVIDERS}
-        self.assertEqual(names, {"Flickr", "Pixabay", "Unsplash", "Pexels"})
+        self.assertEqual(names, {"Commonkite", "Flickr", "Pixabay", "Unsplash", "Pexels"})
+        self.assertIn("Commonkite", fashion_sources.KEYLESS_PROVIDERS)
         self.assertTrue(all(env.endswith("_API_KEY") or env.endswith("_ACCESS_KEY")
-                            for _, env in fashion_sources.PROVIDERS))
+                            for name, env in fashion_sources.PROVIDERS if name not in fashion_sources.KEYLESS_PROVIDERS))
 
     def test_openverse_anonymous_page_size_stays_within_api_limit(self):
         self.assertEqual(fashion.OPENVERSE_PAGE_SIZE, 20)
