@@ -405,8 +405,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
    loc_seen+=len(results)
    for item in results:
     rights=" ".join(str(item.get(k) or "") for k in ("rights","rights_information","rights_advisory")).lower()
-    if not any(term in rights for term in ("public domain","cc0","creative commons zero")):
-     continue
+    rights_verified=any(term in rights for term in ("public domain","cc0","creative commons zero"))
     images=item.get("image_url") or []
     if isinstance(images,str):
      image_url=images if images.startswith("http") else ""
@@ -420,7 +419,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
     page_url=str(item.get("url") or item.get("id") or "https://www.loc.gov/")
     # LOC's photo endpoint provides image dimensions inconsistently; the actual
     # downloaded image is still checked by usable_photo before acceptance.
-    photo=usable_photo(image_url,title,description,"pdm",
+    photo=usable_photo(image_url,title,description,"pdm" if rights_verified else "unknown-rights",
      str(item.get("contributor") or "Library of Congress"),page_url,
      1600,1200,"image/jpeg","Library of Congress",
      broad_search=query in broad_fallback_queries or query in loc_queries[1:],
