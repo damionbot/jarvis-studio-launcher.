@@ -166,7 +166,7 @@ def label_from_photo(text_blob, requested_style):
  for style_name, _, _ in family_styles:
   for term in STYLE_MATCH_TERMS.get(style_name, ()):
    if len(term.split()) > 1 and re.search(
-    r"\\b" + re.escape(term).replace(r"\\ ", r"\\s+") + r"\\b", text
+    r"\b" + re.escape(term).replace(r"\ ", r"\s+") + r"\b", text
    ):
     return style_name.title()
  return "Goth" if is_goth else "Preppy"
