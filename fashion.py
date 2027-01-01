@@ -106,9 +106,9 @@ def read_url_with_retry(req, timeout=60, attempts=5, retry_429=True):
     raise
    retry_after=(exc.headers.get("Retry-After") if exc.headers else None)
    try:
-    delay=max(1.0,min(60.0,float(retry_after))) if retry_after else min(45.0,5.0*(2**attempt))
+    delay=max(1.0,min(90.0,float(retry_after))) if retry_after else min(75.0,15.0*(2**attempt))
    except (TypeError,ValueError):
-    delay=min(45.0,5.0*(2**attempt))
+    delay=min(75.0,15.0*(2**attempt))
    log(f"[fashion] temporary HTTP {exc.code}; retry {attempt+1}/{attempts-1} in {delay:.0f}s")
    time.sleep(delay)
   except (urllib.error.URLError,TimeoutError,ConnectionError) as exc:
@@ -188,8 +188,16 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  # Try one strong query per substyle first, then alternate phrasings.
  style_queries=[STYLE_SEARCH_TERMS[item[0]][0] for item in family_styles if STYLE_SEARCH_TERMS.get(item[0])]
  alternate_style_queries=[q for item in family_styles for q in STYLE_SEARCH_TERMS.get(item[0],[])[1:]]
- family_queries=[f"{family} fashion outfit",f"{family} street style clothing",f"{family} outfit full body",f"{family} clothing street fashion"]
- queries=list(dict.fromkeys(family_queries+style_queries+alternate_style_queries))
+ family_queries=(
+  ["goth fashion outfit","gothic fashion outfit full body","goth street style clothing",
+   "goth outfit full body portrait","gothic street fashion model","dark alternative fashion outfit",
+   "goth clothing street fashion","alternative goth outfit photography"]
+  if is_goth else
+  ["preppy fashion outfit","preppy street style clothing","preppy outfit full body",
+   "preppy clothing street fashion"]
+ )
+ # Prioritize aesthetic-specific searches before broad family queries.
+ queries=list(dict.fromkeys(style_queries+family_queries+alternate_style_queries))
  # Search the named aesthetic first, then broaden to real people wearing
  # complete everyday outfits. The final on-screen label is inferred from
  # each accepted photo's own metadata, not inherited from the failed query.
@@ -209,8 +217,8 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  # The ladder broadens search wording gradually; it never relaxes license checks.
  # Preserve all available aesthetic-specific variants instead of silently
  # discarding all but the first; then broaden to garment and full-body searches.
- commons_queries=list(dict.fromkeys(family_queries+style_queries+alternate_style_queries+["street style fashion full body outfit photograph"]))
- loc_queries=list(dict.fromkeys(family_queries[:2]+style_queries+alternate_style_queries))
+ commons_queries=list(dict.fromkeys(style_queries+family_queries+alternate_style_queries+["street style fashion full body outfit photograph"]))
+ loc_queries=list(dict.fromkeys(style_queries+family_queries+alternate_style_queries))
  log("[fashion] fallback: broad Openverse family searches -> Wikimedia Commons -> Library of Congress")
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
@@ -284,7 +292,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  OPENVERSE_SOURCE_IDS=[]
  log(f"[fashion] Openverse source whitelist disabled; searching the full index (20 collections catalogued)")
  openverse_seen=0
- openverse_queries=list(dict.fromkeys(family_queries+style_queries+alternate_style_queries+["street style fashion outfit"]))
+ openverse_queries=list(dict.fromkeys(style_queries+family_queries+alternate_style_queries+["street style fashion outfit"]))
  for query in openverse_queries:
   if OPENVERSE_DISABLED and query not in OPENVERSE_SEARCH_CACHE:
    continue
@@ -302,7 +310,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
     if wait: time.sleep(wait)
     req=urllib.request.Request("https://api.openverse.org/v1/images/?"+params,headers=headers)
     OPENVERSE_LAST_REQUEST=time.monotonic()
-    payload=json.loads(read_url_with_retry(req,timeout=60,attempts=1,retry_429=False))
+    payload=json.loads(read_url_with_retry(req,timeout=60,attempts=3,retry_429=True))
     OPENVERSE_SEARCH_CACHE[query]=payload
    results=payload.get("results") or []
    openverse_seen+=len(results)
