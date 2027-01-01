@@ -48,8 +48,8 @@ def _flickr(query):
         out.append({"source":"Flickr","image_url":image,"title":p.get("title",""),
           "description":(desc.get("_content","") if isinstance(desc,dict) else str(desc))+" "+str(p.get("tags","")),
           "author":p.get("ownername",""),"page_url":f"https://www.flickr.com/photos/{p.get('owner','')}/{p.get('id','')}",
-          "width":int(p.get("width_o") or p.get("width_l") or p.get("width_c") or 0),
-          "height":int(p.get("height_o") or p.get("height_l") or p.get("height_c") or 0),
+          "width":int(p.get("width_o") or p.get("width_l") or p.get("width_c") or 1600),
+          "height":int(p.get("height_o") or p.get("height_l") or p.get("height_c") or 1200),
           "mime":"image/jpeg","license":str(p.get("license","unknown"))})
     return out
 
@@ -71,6 +71,10 @@ def _unsplash(query):
     out=[]
     for p in data.get("results",[]):
         user=p.get("user") or {}
+        download_location=(p.get("links") or {}).get("download_location")
+        if download_location:
+            try: _json(download_location, {"Authorization":"Client-ID "+key})
+            except Exception as exc: print(f"[fashion] Unsplash download tracking failed: {type(exc).__name__}",flush=True)
         out.append({"source":"Unsplash","image_url":(p.get("urls") or {}).get("regular",""),
           "title":p.get("alt_description") or p.get("description") or "",
           "description":p.get("description") or p.get("alt_description") or "",
