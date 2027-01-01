@@ -238,9 +238,18 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   # needs outfit/person metadata. Broad fallback pools retain the strict
   # independent aesthetic-and-garment evidence requirement.
   metadata_match=photo_matches_requested_style(text_blob,style,top_name,bottom_name)
-  # Require explicit human-subject and garment evidence in the result metadata.
-  # This blocks scenery/architecture results that happen to mention fashion.
-  if not metadata_match:
+  # The query establishes the category/substyle. Result metadata must still
+  # independently describe a person and clothing, but need not repeat "goth"
+  # or "preppy" when the actual outfit caption is otherwise useful.
+  search_context=re.sub(r"[^a-z0-9]+"," ",str(search_query).lower())
+  category_context=bool(re.search(
+   r"\b(goth|gothic|cybergoth|deathrock|preppy|prep|collegiate|ivy league|old money|academia|country club|tennis club)\b",
+   search_context
+  ))
+  person_evidence=bool(person_cues.search(text_blob))
+  garment_evidence=bool(outfit_cues.search(text_blob))
+  context_supported_match=category_context and person_evidence and garment_evidence
+  if not (metadata_match or context_supported_match):
    return None
   permission_basis = license_name.lower().strip()
   if permission_basis not in license_ok and permission_basis != "user-confirmed-permission":
