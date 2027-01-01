@@ -2,6 +2,7 @@
 """JARVIS Fashion This-or-That Shorts using discovered real outfit photography."""
 import json, os, pathlib, random, subprocess, time, urllib.parse, urllib.request, html, re
 from PIL import Image, ImageDraw, ImageFont
+from fashion_sources import search_stock_sources, configured_providers
 
 W,H,FPS=576,1024,24
 INTRO_SECONDS=2.0
@@ -285,10 +286,27 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   except Exception as e:
    log(f"[fashion] rejected {source} image:",title,type(e).__name__,str(e)[:100])
    return None
- # The 20 collection names remain documented, but a hard source whitelist
- # produced empty result pages. Search the full Openverse index instead.
+ # Search independent stock-photo APIs before the legacy open indexes.
+ # Provider calls run concurrently, are cached per query, and fail independently.
+ stock_queries=list(dict.fromkeys(style_queries))
+ active_stock=configured_providers()
+ if active_stock:
+  log(f"[fashion] independent stock providers active: {', '.join(active_stock)}")
+  for item in search_stock_sources(stock_queries):
+   photo=usable_photo(
+    str(item.get("image_url") or ""),str(item.get("title") or ""),
+    str(item.get("description") or ""),str(item.get("license") or "rights not reported"),
+    str(item.get("author") or ""),str(item.get("page_url") or ""),
+    int(item.get("width") or 0),int(item.get("height") or 0),
+    str(item.get("mime") or "image/jpeg"),str(item.get("source") or "Stock provider"),
+    search_query=str(item.get("search_query") or "")
+   )
+   if photo is not None: return photo
+ else:
+  log("[fashion] no optional stock API keys configured; continuing with keyless public indexes")
+ # The Openverse collection catalogue is not counted as independent providers.
  OPENVERSE_SOURCE_IDS=[]
- log(f"[fashion] Openverse source whitelist disabled; searching the full index (20 collections catalogued)")
+ log("[fashion] Openverse source whitelist disabled; searching the full index")
  openverse_seen=0
  openverse_queries=list(dict.fromkeys(style_queries+family_queries+alternate_style_queries+["street style fashion outfit"]))
  for query in openverse_queries:
@@ -397,7 +415,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
     COMMONS_RATE_LIMITED=True
     log("[fashion] Commons rate limit reached; stopping new Commons requests for the rest of this render.")
     break
- log(f"[fashion] no suitable licensed real outfit photo for {style}; Openverse results={openverse_seen}; Commons candidates={commons_seen}")
+ log(f"[fashion] no suitable real outfit photo for {style}; Openverse results={openverse_seen}; Commons candidates={commons_seen}")
  # Library of Congress is the final public-domain-only recovery tier. Its API
  # needs no key; bounded requests and strict rights checks keep it safe to use.
  loc_seen=0
