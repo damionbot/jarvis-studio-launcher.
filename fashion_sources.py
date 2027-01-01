@@ -13,7 +13,9 @@ TIMEOUT = 14
 USER_AGENT = "JARVISFashion/5.0 (+https://github.com/damionbot/jarvis-studio-launcher)"
 _CACHE = {}
 
+KEYLESS_PROVIDERS = {"Commonkite"}
 PROVIDERS = (
+    ("Commonkite", ""),
     ("Flickr", "FLICKR_API_KEY"),
     ("Pixabay", "PIXABAY_API_KEY"),
     ("Unsplash", "UNSPLASH_ACCESS_KEY"),
@@ -21,7 +23,7 @@ PROVIDERS = (
 )
 
 def configured_providers():
-    return tuple(name for name, env in PROVIDERS if os.getenv(env, "").strip())
+    return tuple(name for name, env in PROVIDERS if name in KEYLESS_PROVIDERS or os.getenv(env, "").strip())
 
 def _json(url, headers=None):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **(headers or {})})
@@ -98,7 +100,22 @@ def _pexels(query):
           "mime":"image/jpeg","license":"Pexels License"})
     return out
 
-_ADAPTERS = (("Flickr",_flickr),("Pixabay",_pixabay),("Unsplash",_unsplash),("Pexels",_pexels))
+
+def _commonkite(query):
+    data=_json(_url("https://commonkite.cybermax-tools.workers.dev/api/search",
+      {"q":query[:100],"license":"any","orientation":"portrait","limit":12}))
+    out=[]
+    for p in data.get("results",[]):
+        out.append({"source":"Commonkite / "+str(p.get("source") or "open image index"),
+          "image_url":p.get("imageUrl") or p.get("thumbnailUrl") or "",
+          "title":p.get("title") or "","description":p.get("description") or p.get("attributionText") or "",
+          "author":p.get("creator") or p.get("author") or "",
+          "page_url":p.get("sourceUrl") or p.get("pageUrl") or "",
+          "width":int(p.get("width") or 1600),"height":int(p.get("height") or 1200),
+          "mime":"image/jpeg","license":p.get("licenseName") or p.get("license") or "rights not reported"})
+    return out
+
+_ADAPTERS = (("Commonkite",_commonkite),("Flickr",_flickr),("Pixabay",_pixabay),("Unsplash",_unsplash),("Pexels",_pexels))
 
 def search_stock_sources(queries):
     """Search every configured stock provider in parallel; return normalized candidates."""
@@ -107,7 +124,7 @@ def search_stock_sources(queries):
     jobs=[]
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for name, adapter in _ADAPTERS:
-            if not any(os.getenv(env,"").strip() for provider,env in PROVIDERS if provider==name):
+            if name not in KEYLESS_PROVIDERS and not any(os.getenv(env,"").strip() for provider,env in PROVIDERS if provider==name):
                 continue
             for query in pending:
                 jobs.append((name,query,pool.submit(adapter,query)))
