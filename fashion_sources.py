@@ -11,6 +11,7 @@ import urllib.request
 
 TIMEOUT = 14
 USER_AGENT = "JARVISFashion/5.0 (+https://github.com/damionbot/jarvis-studio-launcher)"
+_CACHE = {}
 
 PROVIDERS = (
     ("Flickr", "FLICKR_API_KEY"),
@@ -97,25 +98,27 @@ _ADAPTERS = (("Flickr",_flickr),("Pixabay",_pixabay),("Unsplash",_unsplash),("Pe
 
 def search_stock_sources(queries):
     """Search every configured stock provider in parallel; return normalized candidates."""
+    queries=tuple(dict.fromkeys(queries))
+    pending=[q for q in queries if q not in _CACHE]
     jobs=[]
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         for name, adapter in _ADAPTERS:
             if not any(os.getenv(env,"").strip() for provider,env in PROVIDERS if provider==name):
                 continue
-            for query in tuple(dict.fromkeys(queries))[:4]:
+            for query in pending:
                 jobs.append((name,query,pool.submit(adapter,query)))
-        results=[]
         for name,query,future in jobs:
             try:
                 batch=future.result(timeout=TIMEOUT+3)
-                results.extend(batch)
+                for item in batch: item["search_query"]=query
+                _CACHE.setdefault(query,[]).extend(batch)
                 print(f"[fashion] {name} returned {len(batch)} results for {query}",flush=True)
             except Exception as exc:
                 print(f"[fashion] {name} unavailable for {query}: {type(exc).__name__}: {str(exc)[:120]}",flush=True)
-    # Stable URL deduplication across providers and query variants.
     seen=set(); unique=[]
-    for item in results:
-        url=item.get("image_url")
-        if url and url not in seen:
-            seen.add(url); unique.append(item)
+    for query in queries:
+        for item in _CACHE.get(query,[]):
+            url=item.get("image_url")
+            if url and url not in seen:
+                seen.add(url); unique.append(item)
     return unique
