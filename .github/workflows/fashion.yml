@@ -84,6 +84,10 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           FASHION_BRAND: JARVIS FASHION
+          FLICKR_API_KEY: ${{ secrets.FLICKR_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           FASHION_TEST_ONLY: ${{ inputs.test_only }}
           TELEGRAM_PROGRESS_MESSAGE_ID: ${{ steps.telegram_start.outputs.message_id }}
           TELEGRAM_STARTED_AT: ${{ steps.telegram_start.outputs.started_at }}
