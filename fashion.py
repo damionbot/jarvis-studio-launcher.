@@ -56,6 +56,10 @@ FALLBACK_LAYERS=(
 )
 USED_PHOTOS=set()
 PHOTO_CREDITS=[]
+# Discovery is intentionally broader than reuse approval. Keep candidates with
+# unknown/incompatible rights for diagnostics and a possible manual permission
+# check, but never render them until a compatible licence is verified.
+RIGHTS_PENDING_CANDIDATES=[]
 OPENVERSE_LAST_REQUEST=0.0
 COMMONS_LAST_REQUEST=0.0
 LOC_LAST_REQUEST=0.0
@@ -239,7 +243,12 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   if not metadata_match:
    return None
   permission_basis = license_name.lower().strip()
-  if permission_basis not in license_ok and permission_basis != "user-confirmed-permission": return None
+  if permission_basis not in license_ok and permission_basis != "user-confirmed-permission":
+   candidate={"source":source,"title":title,"author":author,"page_url":page_url,"image_url":image_url,"reported_rights":license_name or "unknown","status":"permission_required"}
+   if not any(x.get("image_url")==image_url for x in RIGHTS_PENDING_CANDIDATES):
+    RIGHTS_PENDING_CANDIDATES.append(candidate)
+   log(f"[fashion] discovered relevant candidate but held for rights verification: {title} ({license_name or 'unknown licence'})")
+   return None
   if mime and mime not in ("image/jpeg","image/png","image/webp"): return None
   # Slightly relaxed dimensions: retain usable full-body portrait photographs.
   if width<320 or height<240 or height/max(1,width)<0.32 or height/max(1,width)>4.2: return None
@@ -291,7 +300,8 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
    log(f"[fashion] Openverse returned {len(results)} photo results for {query}")
    for item in results:
     lic=str(item.get("license") or "").lower().strip()
-    if lic not in license_ok: continue
+    # Do not discard a discovery solely because its reported rights are not
+    # yet approved. Pass it through relevance checks and stage it for rights review.
     title=html.unescape(str(item.get("title") or ""))
     tags=item.get("tags") or []
     tag_text=" ".join(str(t.get("name","") if isinstance(t,dict) else t) for t in tags)
@@ -354,7 +364,8 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
      info=(page.get("imageinfo") or [{}])[0]; meta=info.get("extmetadata") or {}
      raw_license=html.unescape((meta.get("LicenseShortName") or {}).get("value","")).strip()
      normalized=normalize_commons_license(raw_license)
-     if normalized not in license_ok: continue
+     # Keep searching and evaluating relevance even when the Commons
+     # rights label is unknown/restricted; usable_photo holds it from rendering.
      title=page.get("title","")
      description=html.unescape(re.sub("<[^>]+>"," ",(meta.get("ImageDescription") or {}).get("value","")))
      image_url=info.get("thumburl") or info.get("url") or ""
@@ -422,6 +433,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
     log("[fashion] Library of Congress retry budget exhausted; pausing new requests for this render.")
     break
  log(f"[fashion] Library of Congress candidates={loc_seen}; no acceptable image for {style}")
+ log(f"[fashion] rights review queue contains {len(RIGHTS_PENDING_CANDIDATES)} discovered but unapproved candidates")
  return None
 
 def option_slug(value):
