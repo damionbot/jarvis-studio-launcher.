@@ -126,7 +126,8 @@ def search_stock_sources(queries):
         for name, adapter in _ADAPTERS:
             if name not in KEYLESS_PROVIDERS and not any(os.getenv(env,"").strip() for provider,env in PROVIDERS if provider==name):
                 continue
-            for query in pending:
+            provider_queries=pending[:4] if name=="Commonkite" else pending
+            for query in provider_queries:
                 jobs.append((name,query,pool.submit(adapter,query)))
         for name,query,future in jobs:
             try:
