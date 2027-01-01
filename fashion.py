@@ -497,7 +497,7 @@ def draw_choice_label(draw, text, position):
 def card(seed,style,top_name,bottom_name,c1,c2,palette,label_position="top"):
  result=real_outfit_photo(seed,style,top_name,bottom_name)
  if result is None:
-  raise RuntimeError("No suitable licensed real outfit photo found. No drawn fallback or duplicate will be used.")
+  raise RuntimeError("No suitable real outfit photo found. No drawn fallback or duplicate will be used.")
  photo,actual_label=result
  # Fit the full photograph so shoes and accessories remain visible.
  photo.thumbnail((510,330),Image.Resampling.LANCZOS)
@@ -584,7 +584,7 @@ def main():
  seed=int(time.time()) ^ random.SystemRandom().randint(1,2**30); rng=random.Random(seed); age=rng.choice(AGES)
  USED_PHOTOS.clear(); PHOTO_CREDITS.clear()
  # Build two independent category pools. Each pool searches the original
- # family and every substyle until six unique, licensed photos are collected.
+ # family and every substyle until six unique, relevant photos are collected.
  selected_preppy=[]
  selected_goth=[]
  def fill_category(family, destination, top_name, bottom_name, seed_offset):
