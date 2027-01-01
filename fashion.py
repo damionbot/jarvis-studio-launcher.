@@ -213,7 +213,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  person_cues=re.compile(r"person|people|woman|women|man|men|model|portrait|street style|street fashion",re.I)
  license_ok={"cc0","pdm","by","by-sa","cc-by","cc-by-sa","public domain"}
  seen=set()
- def label_from_photo(text_blob):
+ def legacy_label_from_photo(text_blob):
   t=text_blob.lower()
   if re.search(r"denim|jeans",t): return "Denim Look"
   if re.search(r"hoodie|sweatshirt|streetwear|cargo|skater",t): return "Streetwear"
