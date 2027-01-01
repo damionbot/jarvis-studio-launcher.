@@ -39,10 +39,7 @@ jobs:
       - name: Render and validate without publishing
         env:
           FASHION_BRAND: JARVIS FASHION
-          FLICKR_API_KEY: ${{ secrets.FLICKR_API_KEY }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
-          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           FASHION_TEST_ONLY: "true"
           PYTHONUNBUFFERED: "1"
         run: python fashion.py
