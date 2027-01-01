@@ -140,7 +140,7 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  # Require three independent metadata signals: a person, actual garments,
  # and the correct PREPPY/GOTH family. Search terms alone are never evidence.
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
- is_goth = any(style == item[0] for item in GOTH_SUBSTYLES)
+ is_goth = style == "goth" or any(style == item[0] for item in GOTH_SUBSTYLES)
  family_terms = (
   r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth)\b"
   if is_goth else
@@ -159,31 +159,33 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
 
 
 def label_from_photo(text_blob, requested_style):
- # Only display a substyle when its distinguishing phrase appears in the
- # returned metadata; otherwise fall back to the honest family-level label.
+ # Infer a label across the complete requested family from the photo metadata.
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
- terms = STYLE_MATCH_TERMS.get(requested_style, ())
- for term in terms:
-  if len(term.split()) > 1 and re.search(
-   r"\b" + re.escape(term).replace(r"\ ", r"\s+") + r"\b", text
-  ):
-   return requested_style.title()
- family = "Goth" if any(requested_style == item[0] for item in GOTH_SUBSTYLES) else "Preppy"
- return family
+ is_goth = requested_style == "goth" or any(requested_style == item[0] for item in GOTH_SUBSTYLES)
+ family_styles = GOTH_SUBSTYLES if is_goth else PREPPY_SUBSTYLES
+ for style_name, _, _ in family_styles:
+  for term in STYLE_MATCH_TERMS.get(style_name, ()):
+   if len(term.split()) > 1 and re.search(
+    r"\\b" + re.escape(term).replace(r"\\ ", r"\\s+") + r"\\b", text
+   ):
+    return style_name.title()
+ return "Goth" if is_goth else "Preppy"
+
 
 # Wikimedia Commons is queried directly: no API key, account, or paid service.
 # Each option gets its own style-specific search and every accepted image is unique.
 def real_outfit_photo(seed,style,top_name,bottom_name):
  global OPENVERSE_LAST_REQUEST, OPENVERSE_DISABLED, COMMONS_RATE_LIMITED, COMMONS_LAST_REQUEST, LOC_LAST_REQUEST, LOC_RATE_LIMITED
  from io import BytesIO
- is_goth = any(style == item[0] for item in GOTH_SUBSTYLES)
+ is_goth = style == "goth" or any(style == item[0] for item in GOTH_SUBSTYLES)
  family = "goth" if is_goth else "preppy"
- # Keep provider queries broad enough to return real-world photographs;
- # family/style relevance is checked independently against result metadata.
- # Search each requested substyle first; generic family-only queries repeatedly
- # returned the same small pool with weak aesthetic evidence.
- style_queries=STYLE_SEARCH_TERMS.get(style, [])
- queries=list(dict.fromkeys(style_queries+[f"{family} fashion outfit",f"{family} street style clothing",f"{family} outfit full body",f"{family} clothing street fashion"]))
+ family_styles = GOTH_SUBSTYLES if is_goth else PREPPY_SUBSTYLES
+ # Category-first search: include the original family and every substyle.
+ # Try one strong query per substyle first, then alternate phrasings.
+ style_queries=[STYLE_SEARCH_TERMS[item[0]][0] for item in family_styles if STYLE_SEARCH_TERMS.get(item[0])]
+ alternate_style_queries=[q for item in family_styles for q in STYLE_SEARCH_TERMS.get(item[0],[])[1:]]
+ family_queries=[f"{family} fashion outfit",f"{family} street style clothing",f"{family} outfit full body",f"{family} clothing street fashion"]
+ queries=list(dict.fromkeys(family_queries+style_queries+alternate_style_queries))
  # Search the named aesthetic first, then broaden to real people wearing
  # complete everyday outfits. The final on-screen label is inferred from
  # each accepted photo's own metadata, not inherited from the failed query.
@@ -203,8 +205,8 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  # The ladder broadens search wording gradually; it never relaxes license checks.
  # Preserve all available aesthetic-specific variants instead of silently
  # discarding all but the first; then broaden to garment and full-body searches.
- commons_queries=list(dict.fromkeys(style_queries+[f"{family} fashion outfit",f"{family} street style clothing","street style fashion full body outfit photograph"]))
- loc_queries=list(dict.fromkeys(style_queries[:2]+[f"{family} fashion outfit",f"people wearing {family} clothing full body photograph"]))[:4]
+ commons_queries=list(dict.fromkeys(family_queries+style_queries+alternate_style_queries+["street style fashion full body outfit photograph"]))
+ loc_queries=list(dict.fromkeys(family_queries[:2]+style_queries+alternate_style_queries))
  log("[fashion] fallback: broad Openverse family searches -> Wikimedia Commons -> Library of Congress")
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
@@ -264,7 +266,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  OPENVERSE_SOURCE_IDS=[]
  log(f"[fashion] Openverse source whitelist disabled; searching the full index (20 collections catalogued)")
  openverse_seen=0
- openverse_queries=list(dict.fromkeys(style_queries+[f"{family} fashion outfit",f"{family} street style outfit","street style fashion outfit"]))
+ openverse_queries=list(dict.fromkeys(family_queries+style_queries+alternate_style_queries+["street style fashion outfit"]))
  for query in openverse_queries:
   if OPENVERSE_DISABLED and query not in OPENVERSE_SEARCH_CACHE:
    continue
@@ -537,32 +539,35 @@ def upload(video,age,styles):
 def main():
  seed=int(time.time()) ^ random.SystemRandom().randint(1,2**30); rng=random.Random(seed); age=rng.choice(AGES)
  USED_PHOTOS.clear(); PHOTO_CREDITS.clear()
- # Sample six different substyles from each family without replacement.
- preppy_picks=rng.sample(PREPPY_SUBSTYLES,ROUND_COUNT)
- goth_picks=rng.sample(GOTH_SUBSTYLES,ROUND_COUNT)
- styles_to_try=[item for pair in zip(preppy_picks,goth_picks) for item in pair]
- selected=[]
- log(f"[fashion] age={age}; PREPPY SUBSTYLES (top) vs GOTH SUBSTYLES (bottom); finding {ROUND_COUNT*2} unique photos across Openverse, Commons and Library of Congress")
- for index,(style,top_name,bottom_name) in enumerate(styles_to_try):
-  pal=PALETTES[rng.randrange(len(PALETTES))]; colors=rng.sample(COLORS,2)
-  try:
-   outfit_card,actual_label=card(seed+index,style,top_name,bottom_name,colors[0],colors[1],pal,"top")
-   selected.append((actual_label,outfit_card))
-   log(f"[fashion] selected photo label {len(selected)}/{ROUND_COUNT*2}: {actual_label}")
-  except RuntimeError as e:
-   log(f"[fashion] skipping unavailable style {style} and trying another: {str(e)[:140]}")
-  if len(selected)>=ROUND_COUNT*2: break
- usable_count=(len(selected)//2)*2
- if usable_count<ROUND_COUNT*2:
+ # Build two independent category pools. Each pool searches the original
+ # family and every substyle until six unique, licensed photos are collected.
+ selected_preppy=[]
+ selected_goth=[]
+ def fill_category(family, destination, top_name, bottom_name, seed_offset):
+  for index in range(ROUND_COUNT):
+   pal=PALETTES[rng.randrange(len(PALETTES))]
+   colors=rng.sample(COLORS,2)
+   try:
+    outfit_card,actual_label=card(seed+seed_offset+index,family,top_name,bottom_name,colors[0],colors[1],pal,"top")
+    destination.append((actual_label,outfit_card))
+    log(f"[fashion] {family.upper()} pool: {len(destination)}/{ROUND_COUNT} unique photos; label={actual_label}")
+   except RuntimeError as e:
+    log(f"[fashion] {family.upper()} category search could not fill slot {index+1}: {str(e)[:140]}")
+    break
+ fill_category("preppy",selected_preppy,"shirt","trousers",0)
+ fill_category("goth",selected_goth,"top","skirt",100)
+ if len(selected_preppy)!=ROUND_COUNT or len(selected_goth)!=ROUND_COUNT:
   raise RuntimeError(
-   f"Only {usable_count} usable unique outfit photos were found across {len(styles_to_try)} style choices; "
-   f"exactly {ROUND_COUNT*2} are required for {ROUND_COUNT} complete pairs. "
-   "No shortened video will be uploaded."
+   f"Category pools incomplete: PREPPY={len(selected_preppy)}/{ROUND_COUNT}, "
+   f"GOTH={len(selected_goth)}/{ROUND_COUNT}; exactly {ROUND_COUNT} unique licensed photos "
+   "per category are required. No shortened video will be uploaded."
   )
- selected=selected[:ROUND_COUNT*2]
+ selected=[]
+ for preppy,goth in zip(selected_preppy,selected_goth):
+  selected.extend((preppy,goth))
  PHOTO_CREDITS[:]=PHOTO_CREDITS[:ROUND_COUNT*2]
  styles=[item[0] for item in selected]
- pairs=[(selected[i][1],selected[i+1][1]) for i in range(0,usable_count,2)]
+ pairs=[(selected[i][1],selected[i+1][1]) for i in range(0,ROUND_COUNT*2,2)]
  video=render(seed,age,pairs)
  probe=json.loads(run(["ffprobe","-v","error","-show_entries","format=duration","-of","json",str(video)]))
  duration=float(probe["format"]["duration"]); log(f"[fashion] rounds={len(pairs)}; rendered_photos={len(pairs)*2}; photo_candidates={len(USED_PHOTOS)}; duration={duration:.3f}s; photo_credits={len(PHOTO_CREDITS)}")
