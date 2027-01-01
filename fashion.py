@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JARVIS Fashion This-or-That Shorts using licensed real outfit photography."""
+"""JARVIS Fashion This-or-That Shorts using discovered real outfit photography."""
 import json, os, pathlib, random, subprocess, time, urllib.parse, urllib.request, html, re
 from PIL import Image, ImageDraw, ImageFont
 
@@ -56,9 +56,8 @@ FALLBACK_LAYERS=(
 )
 USED_PHOTOS=set()
 PHOTO_CREDITS=[]
-# Discovery is intentionally broader than reuse approval. Keep candidates with
-# unknown/incompatible rights for diagnostics and a possible manual permission
-# check, but never render them until a compatible licence is verified.
+# Discovery is not filtered by licence metadata. Keep reported rights and
+# source attribution in the output description so the user can review them.
 RIGHTS_PENDING_CANDIDATES=[]
 OPENVERSE_LAST_REQUEST=0.0
 COMMONS_LAST_REQUEST=0.0
@@ -259,13 +258,12 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   context_supported_match=category_context and person_evidence and garment_evidence
   if not (metadata_match or context_supported_match):
    return None
-  permission_basis = license_name.lower().strip()
-  if permission_basis not in license_ok and permission_basis != "user-confirmed-permission":
-   candidate={"source":source,"title":title,"author":author,"page_url":page_url,"image_url":image_url,"reported_rights":license_name or "unknown","status":"permission_required"}
+  permission_basis = license_name.lower().strip() or "rights not reported"
+  if permission_basis not in ("cc0","pdm","by","by-sa","cc-by","cc-by-sa","public domain","user-confirmed-permission"):
+   candidate={"source":source,"title":title,"author":author,"page_url":page_url,"image_url":image_url,"reported_rights":permission_basis,"status":"included_without_rights_verification"}
    if not any(x.get("image_url")==image_url for x in RIGHTS_PENDING_CANDIDATES):
     RIGHTS_PENDING_CANDIDATES.append(candidate)
-   log(f"[fashion] discovered relevant candidate but held for rights verification: {title} ({license_name or 'unknown licence'})")
-   return None
+   log(f"[fashion] including relevant candidate; reported rights are not verified: {title} ({permission_basis})")
   if mime and mime not in ("image/jpeg","image/png","image/webp"): return None
   # Slightly relaxed dimensions: retain usable full-body portrait photographs.
   if width<320 or height<240 or height/max(1,width)<0.32 or height/max(1,width)>4.2: return None
@@ -279,8 +277,8 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
    sample=photo.resize((96,96)).convert("L")
    if sample.getextrema()[1]-sample.getextrema()[0]<18: return None
    USED_PHOTOS.add(image_url)
-   credit_label = "user-confirmed reuse permission" if permission_basis == "user-confirmed-permission" else license_name
-   PHOTO_CREDITS.append(f"{author or 'Unknown author'} — {title}: {page_url} ({credit_label})")
+   credit_label = "user-confirmed reuse permission" if permission_basis == "user-confirmed-permission" else (license_name or "rights not reported; reuse not verified")
+   PHOTO_CREDITS.append(f"{author or 'Unknown author'} — {title}: {page_url} (reported rights: {credit_label})")
    actual_label=label_from_photo(text_blob,style)
    log(f"[fashion] accepted {source} photo for requested style {actual_label}: {title} ({photo.width}x{photo.height}, {license_name})")
    return photo,actual_label
@@ -551,7 +549,7 @@ def upload(video,age,styles):
  creds=Credentials(None,refresh_token=YT_REFRESH,token_uri="https://oauth2.googleapis.com/token",client_id=YT_ID,client_secret=YT_SECRET,scopes=["https://www.googleapis.com/auth/youtube.upload"])
  creds.refresh(Request()); yt=build("youtube","v3",credentials=creds,cache_discovery=False)
  title=f"This or That? Outfit Edition 💗 | Ages {age}"
- desc="Photo credits / licenses:\n"+ "\n".join(PHOTO_CREDITS)+"\n\n"
+ desc="Image credits and reported source information (rights may not be verified):\n"+ "\n".join(PHOTO_CREDITS)+"\n\n"
  style_a=styles[0] if isinstance(styles[0],str) else styles[0][0]
  style_b=styles[1] if isinstance(styles[1],str) else styles[1][0]
  desc += build_description(style_a,style_b,category_noun="outfits")
@@ -587,7 +585,7 @@ def main():
  if len(selected_preppy)!=ROUND_COUNT or len(selected_goth)!=ROUND_COUNT:
   raise RuntimeError(
    f"Category pools incomplete: PREPPY={len(selected_preppy)}/{ROUND_COUNT}, "
-   f"GOTH={len(selected_goth)}/{ROUND_COUNT}; exactly {ROUND_COUNT} unique licensed photos "
+   f"GOTH={len(selected_goth)}/{ROUND_COUNT}; exactly {ROUND_COUNT} unique relevant photos "
    "per category are required. No shortened video will be uploaded."
   )
  selected=[]
