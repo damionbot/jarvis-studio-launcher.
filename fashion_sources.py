@@ -136,6 +136,7 @@ def search_stock_sources(queries):
                 _CACHE.setdefault(query,[]).extend(batch)
                 print(f"[fashion] {name} returned {len(batch)} results for {query}",flush=True)
             except Exception as exc:
+                _CACHE.setdefault(query, [])
                 print(f"[fashion] {name} unavailable for {query}: {type(exc).__name__}: {str(exc)[:120]}",flush=True)
     seen=set(); unique=[]
     for query in queries:
