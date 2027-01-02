@@ -504,7 +504,7 @@ def option_slug(value):
 def build_description(option_a,option_b,category_noun="outfits",emoji_cluster=None,add_brand=None):
  emoji=EMOJI_CLUSTER if emoji_cluster is None else emoji_cluster
  brand=ADD_JARVIS_HASHTAG if add_brand is None else bool(add_brand)
- tags=[f"#{option_slug(option_a)}",f"#{option_slug(option_b)}","#lisaorlena","#lisa","#lena","#lisaandlena","#lisaorlenaoutfits","#lisaorlenachoices","#aesthetic","#fashion","#outfitideas","#thisorthat"]
+ tags=[f"#{option_slug(option_a)}",f"#{option_slug(option_b)}","#lisaorlena","#lisa","#lena","#lisaandlena","#lisaorlenaoutfits","#lisaorlenachoices","#womensfashion","#fashion","#outfitideas","#outfitinspiration","#aestheticoutfits","#stylechallenge","#outfitchallenge","#thisorthat","#shorts"]
  if brand: tags.append("#jarvisfashion")
  return f"{option_a} or {option_b} what's your favourite {category_noun} {emoji} "+" ".join(tags)
 def fit_label(text, max_width, start_size=22):
@@ -603,7 +603,7 @@ def upload(video,age,styles):
  style_b=styles[1] if isinstance(styles[1],str) else styles[1][0]
  desc += build_description(style_a,style_b,category_noun="outfits")
  desc += " #shorts #thisorthat #outfitideas #fashion"
- tags=["lisaorlena","lisa or lena","lisa","lena","lisa and lena","lisaorlena outfits","lisaorlenachoices","this or that","outfit ideas","womens fashion","fashion","style challenge","outfit challenge","fashion shorts","aesthetic outfits","outfit inspiration","shorts"]
+ tags=["lisaorlena","lisa or lena","lisa","lena","lisa and lena","lisaorlena outfits","lisaorlenachoices","this or that","outfit ideas","women fashion","womens fashion","women outfit ideas","fashion","style challenge","outfit challenge","fashion shorts","aesthetic outfits","outfit inspiration","outfit inspo","aesthetic fashion","fashion aesthetic","shorts"]
  body={"snippet":{"title":title[:100],"description":desc,"tags":tags,"categoryId":"22"},"status":{"privacyStatus":"private","selfDeclaredMadeForKids": False}}
  req=yt.videos().insert(part="snippet,status",body=body,media_body=MediaFileUpload(str(video),mimetype="video/mp4",chunksize=8*1024*1024,resumable=True),notifySubscribers=False)
  response=None
