@@ -277,9 +277,9 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   # The result metadata itself must identify the requested family and garments;
   # query wording alone is never enough to pass a generic or unrelated image.
   family_evidence=bool(re.search(
-   r"\\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth|alternative fashion|darkwear)\\b"
+   r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth|alternative fashion|darkwear)\b"
    if style == "goth" or any(style == item[0] for item in GOTH_SUBSTYLES) else
-   r"\\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury|academia|varsity|school uniform|cable knit)\\b",
+   r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury|academia|varsity|school uniform|cable knit)\b",
    text_blob,re.I))
   flatlay_evidence=bool(re.search(r"flat lay|two piece|matching set|clothing set",text_blob,re.I))
   context_supported_match=family_evidence and garment_evidence and (person_evidence or flatlay_evidence)
