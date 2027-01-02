@@ -161,20 +161,21 @@ def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
  is_goth = style == "goth" or any(style == item[0] for item in GOTH_SUBSTYLES)
  family_terms = (
-  r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth)\b"
+  r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth|alternative fashion|darkwear)\b"
   if is_goth else
-  r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury|academia)\b"
+  r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury|academia|varsity|school uniform|cable knit)\b"
  )
  family_evidence = bool(re.search(family_terms, text))
  person_evidence = bool(re.search(
-  r"\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys)\b", text
+  r"\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys|female|male)\b", text
  ))
+ flatlay_evidence = bool(re.search(r"\b(flat lay|two piece|matching set|clothing set)\b", text))
  garment_evidence = bool(re.search(
   r"\b(shirt|blouse|top|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|"
   r"suit|dress|shorts|polo|knitwear|hoodie|vest|blazer|clothing|clothes|outfit|attire)\b",
   text
  ))
- return family_evidence and person_evidence and garment_evidence
+ return family_evidence and garment_evidence and (person_evidence or flatlay_evidence)
 
 
 def label_from_photo(text_blob, requested_style):
@@ -238,7 +239,7 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
  headers={"User-Agent":"JARVISFashion/4.0 (https://github.com/damionbot/jarvis-studio-launcher; fashion-short-generator)"}
- blocked=re.compile(r"underwear|lingerie|bikini|swimwear|nude|nudity|costume|cosplay|logo|brand advertisement|concert|live performance|stage performer|music festival|shoe store|footwear store|sneaker store|retail|headshot|close-up|fashion illustration|fashion sketch|vector art|drawing|painting|mannequin|doll|render|motorcycle|motorbike|vehicle|car show|sports match|football|basketball|wrestling",re.I)
+ blocked=re.compile(r"underwear|lingerie|bikini|swimwear|nude|nudity|costume|cosplay|logo|brand advertisement|concert|live performance|stage performer|music festival|shoe store|footwear store|sneaker store|retail|headshot|close-up|illustration|digital art|fashion sketch|vector art|drawing|painting|mannequin|doll|render|stylized|motorcycle|motorbike|vehicle|car show|sports match|football|basketball|wrestling",re.I)
  # Include genuine outfit flat-lays and matching clothing sets; exclude vague
  # "fashion"-only metadata so food, scenery, and generic portraits do not pass.
  outfit_cues=re.compile(r"outfit|clothing|clothes|wearing|attire|wardrobe|full body|full-length|dress|shirt|blouse|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|suit|apparel|garment|jumper|hoodie|flannel|denim|shorts|polo|knitwear|uniform|two piece|matching set|clothing set|streetwear|sportswear|activewear",re.I)
@@ -273,9 +274,15 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   ))
   person_evidence=bool(person_cues.search(text_blob))
   garment_evidence=bool(outfit_cues.search(text_blob))
-  # A category-specific query plus explicit garment/set metadata is enough for
-  # clean flat-lay outfit photography; otherwise require explicit person clues.
-  context_supported_match=category_context and garment_evidence and (person_evidence or bool(re.search(r"flat lay|two piece|matching set|clothing set|outfit",text_blob,re.I)))
+  # The result metadata itself must identify the requested family and garments;
+  # query wording alone is never enough to pass a generic or unrelated image.
+  family_evidence=bool(re.search(
+   r"\\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth|alternative fashion|darkwear)\\b"
+   if style == "goth" or any(style == item[0] for item in GOTH_SUBSTYLES) else
+   r"\\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury|academia|varsity|school uniform|cable knit)\\b",
+   text_blob,re.I))
+  flatlay_evidence=bool(re.search(r"flat lay|two piece|matching set|clothing set",text_blob,re.I))
+  context_supported_match=family_evidence and garment_evidence and (person_evidence or flatlay_evidence)
   if not (metadata_match or context_supported_match):
    return None
   permission_basis = license_name.lower().strip() or "rights not reported"
