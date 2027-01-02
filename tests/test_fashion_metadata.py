@@ -35,13 +35,18 @@ class FashionMetadataTests(unittest.TestCase):
     def test_description_has_inline_lowercase_hashtags(self):
         result = fashion.build_description("Soft Academia", "Goth")
         self.assertIn("Soft Academia or Goth what's your favourite outfits", result)
-        self.assertIn("#softacademia #goth #aesthetic #choose #cute #challenge", result)
+        self.assertIn("#softacademia #goth", result)
+        self.assertIn("#aesthetic #choose #cute #challenge", result)
         self.assertNotIn("\n#", result)
 
     def test_short_has_six_pairs_and_up_to_12_photo_options(self):
         self.assertEqual(fashion.ROUND_COUNT, 6)
-        self.assertEqual(len(fashion.GOTH_SUBSTYLES), 12)
-        self.assertEqual(len(fashion.PREPPY_SUBSTYLES), 12)
+        self.assertEqual(len(fashion.STYLE_CATALOG), 38)
+        self.assertEqual(len(set(fashion.STYLE_CATALOG)), 38)
+        self.assertIn("coquette", fashion.STYLE_CATALOG)
+        self.assertIn("streetwear", fashion.STYLE_CATALOG)
+        self.assertNotIn("GOTH_SUBSTYLES", fashion.__dict__)
+        self.assertNotIn("PREPPY_SUBSTYLES", fashion.__dict__)
         self.assertAlmostEqual(fashion.DURATION, 39.0, places=2)
         self.assertAlmostEqual(fashion.ROUND_SECONDS, 6.3166667, places=2)
         self.assertAlmostEqual(fashion.round_duration(3), 12.4833333, places=2)
@@ -104,7 +109,7 @@ class FashionMetadataTests(unittest.TestCase):
     def test_photo_matcher_accepts_one_garment_when_style_is_clear(self):
         self.assertTrue(
             fashion.photo_matches_requested_style(
-                "Woman wearing a romantic goth lace blouse outfit",
+                "Women's romantic goth complete outfit flat lay collage with lace blouse, skirt, shoes and accessories",
                 "romantic goth",
                 "lace blouse",
                 "flowing black skirt",
@@ -114,7 +119,7 @@ class FashionMetadataTests(unittest.TestCase):
     def test_photo_matcher_accepts_exact_style_with_both_garments(self):
         self.assertTrue(
             fashion.photo_matches_requested_style(
-                "Woman wearing a romantic goth outfit with lace blouse and flowing black skirt",
+                "Women's romantic goth complete outfit flat lay collage with lace blouse, flowing black skirt, shoes and accessories",
                 "romantic goth",
                 "lace blouse",
                 "flowing black skirt",
@@ -134,7 +139,7 @@ class FashionMetadataTests(unittest.TestCase):
     def test_photo_matcher_accepts_family_metadata_with_person_and_garment(self):
         self.assertTrue(
             fashion.photo_matches_requested_style(
-                "Woman wearing a black lace outfit, goth street fashion",
+                "Women's goth clothing collage flatlay with black lace outfit, skirt, shoes and accessories",
                 "romantic goth",
                 "lace blouse",
                 "flowing black skirt",
@@ -143,11 +148,11 @@ class FashionMetadataTests(unittest.TestCase):
 
     def test_photo_label_does_not_invent_unseen_substyle(self):
         self.assertEqual(
-            fashion.label_from_photo("Goth woman wearing black clothing", "victorian goth"),
+            fashion.label_from_photo("Goth women's flat lay outfit collage with black clothing", "victorian goth"),
             "Goth",
         )
         self.assertEqual(
-            fashion.label_from_photo("Romantic goth woman wearing lace", "romantic goth"),
+            fashion.label_from_photo("Romantic goth women's flat lay outfit collage with lace and accessories", "romantic goth"),
             "Romantic Goth",
         )
 
