@@ -153,13 +153,38 @@ def photo_matches_requested_style(text_blob, style, top_name="", bottom_name="")
  flatlay = bool(re.search(r"flat lay|flatlay|outfit collage|clothing collage|wardrobe collage|complete outfit", text))
  female = bool(re.search(r"women|woman|womens|female|ladies|girls fashion|girl s outfit", text))
  garments = bool(re.search(r"clothing|clothes|outfit|apparel|dress|skirt|top|blouse|shirt|trousers|pants|jeans|jacket|sweater|cardigan|shoes|sneakers|boots|accessories|wardrobe", text))
+ # Keep the visual-quality gate strict: the source metadata must identify a
+ # women's flat-lay/full-outfit collage, not a person wearing one garment.
  return flatlay and female and garments
 
 
 def label_from_photo(text_blob, requested_style):
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
- for candidate in STYLE_CATALOG:
-  if candidate in text: return candidate.title()
+ # Prefer explicitly named multi-word aesthetics before their component words.
+ explicit = {
+  "romantic goth": "Romantic Goth",
+  "dark academia": "Dark Academia",
+  "light academia": "Light Academia",
+  "clean girl": "Clean Girl",
+  "old money": "Old Money",
+  "soft girl": "Soft Girl",
+  "boho chic": "Boho Chic",
+  "quiet luxury": "Quiet Luxury",
+  "sporty chic": "Sporty Chic",
+  "office chic": "Office Chic",
+  "business casual": "Business Casual",
+  "coastal grandmother": "Coastal Grandmother",
+  "indie sleaze": "Indie Sleaze",
+  "rocker chic": "Rocker Chic",
+  "scandi style": "Scandi Style",
+  "french girl": "French Girl",
+  "street chic": "Street Chic",
+  "90s minimal": "90s Minimal",
+ }
+ for phrase, label in explicit.items():
+  if phrase in text: return label
+ for candidate in sorted(STYLE_CATALOG,key=len,reverse=True):
+  if re.search(r"\\b"+re.escape(candidate)+r"\\b",text): return candidate.title()
  # Do not claim a specific aesthetic unless the image metadata supports it.
  if re.search(r"lace|bow|ribbon|ruffle",text): return "Romantic Style"
  if re.search(r"tailored|blazer|neutral|linen|cashmere",text): return "Classic Chic"
@@ -444,7 +469,7 @@ def build_description(option_a,option_b,category_noun="outfits",emoji_cluster=No
  else:
   opening=f"{option_a} or {option_b} what's your favourite {category_noun}?"
   styles=[option_a,option_b]
- tags=["#lisaorlena","#lisa","#lena","#lisaandlena","#lisaorlenaoutfits","#lisaorlenachoices","#womensfashion","#fashion","#outfitideas","#outfitinspiration","#aestheticoutfits","#stylechallenge","#outfitchallenge","#thisorthat","#shorts"]
+ tags=["#lisaorlena","#lisa","#lena","#lisaandlena","#lisaorlenaoutfits","#lisaorlenachoices","#womensfashion","#fashion","#outfitideas","#outfitinspiration","#aestheticoutfits","#stylechallenge","#outfitchallenge","#thisorthat","#shorts","#aesthetic","#choose","#cute","#challenge"]
  tags.extend("#"+option_slug(s) for s in styles if s)
  if brand: tags.append("#jarvisfashion")
  return opening+" "+emoji+" "+" ".join(dict.fromkeys(tags))
