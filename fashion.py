@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """JARVIS Fashion This-or-That Shorts using discovered real outfit photography."""
 import json, os, pathlib, random, subprocess, time, urllib.parse, urllib.request, html, re
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 from fashion_sources import search_stock_sources, configured_providers
 
 W,H,FPS=576,1024,24
@@ -56,6 +56,7 @@ FALLBACK_LAYERS=(
  "Library of Congress: people wearing everyday clothing",
 )
 USED_PHOTOS=set()
+USED_PHOTO_HASHES=[]
 PHOTO_CREDITS=[]
 # Discovery is not filtered by licence metadata. Keep reported rights and
 # source attribution in the output description so the user can review them.
@@ -89,6 +90,20 @@ OPENVERSE_SOURCE_IDS = None
 COLORS=["#f2c6d5","#b8cde5","#d7c8ed","#e6d7bf","#b8d9cd","#d7aeb7","#c4c4d8","#f0d8a9","#8ea8c8","#d4b8a5"]
 
 def log(*a): print(*a,flush=True)
+def canonical_image_url(value):
+ parsed=urllib.parse.urlsplit(str(value or "").strip())
+ return urllib.parse.urlunsplit((parsed.scheme.lower(),parsed.netloc.lower(),parsed.path,"",""))
+def difference_hash(image):
+ sample=ImageOps.grayscale(image).resize((9,8),Image.Resampling.LANCZOS)
+ pixels=list(sample.getdata()); bits=0
+ for y in range(8):
+  for x in range(8):
+   i=y*9+x
+   bits=(bits<<1) | int(pixels[i] > pixels[i+1])
+ return bits
+def is_duplicate_photo(image, threshold=5):
+ fingerprint=difference_hash(image)
+ return any((fingerprint ^ previous).bit_count() <= threshold for previous in USED_PHOTO_HASHES)
 def run(args,timeout=480):
  p=subprocess.run(args,text=True,capture_output=True,timeout=timeout)
  if p.returncode: raise RuntimeError((p.stderr or p.stdout)[-1800:])
@@ -268,8 +283,9 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   if mime and mime not in ("image/jpeg","image/png","image/webp"): return None
   # Slightly relaxed dimensions: retain usable full-body portrait photographs.
   if width<320 or height<240 or height/max(1,width)<0.32 or height/max(1,width)>4.2: return None
-  if not image_url or image_url in USED_PHOTOS or image_url in seen: return None
-  seen.add(image_url)
+  canonical_url=canonical_image_url(image_url)
+  if not canonical_url or canonical_url in USED_PHOTOS or canonical_url in seen: return None
+  seen.add(canonical_url)
   try:
    req=urllib.request.Request(image_url,headers=headers)
    raw=read_url_with_retry(req,timeout=60,attempts=4)
@@ -277,7 +293,11 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
    if photo.width<360 or photo.height<240: return None
    sample=photo.resize((96,96)).convert("L")
    if sample.getextrema()[1]-sample.getextrema()[0]<18: return None
-   USED_PHOTOS.add(image_url)
+   if is_duplicate_photo(photo):
+    log(f"[fashion] rejected near-duplicate photo across providers: {title}")
+    return None
+   USED_PHOTO_HASHES.append(difference_hash(photo))
+   USED_PHOTOS.add(canonical_url)
    credit_label = "user-confirmed reuse permission" if permission_basis == "user-confirmed-permission" else (license_name or "rights not reported; reuse not verified")
    PHOTO_CREDITS.append(f"{author or 'Unknown author'} — {title}: {page_url} (reported rights: {credit_label})")
    actual_label=label_from_photo(text_blob,style)
@@ -499,16 +519,9 @@ def card(seed,style,top_name,bottom_name,c1,c2,palette,label_position="top"):
  if result is None:
   raise RuntimeError("No suitable real outfit photo found. No drawn fallback or duplicate will be used.")
  photo,actual_label=result
- # Fit the full photograph so shoes and accessories remain visible.
- photo.thumbnail((510,330),Image.Resampling.LANCZOS)
- im=bg((540,405),*palette)
- d=ImageDraw.Draw(im,"RGBA")
- d.rounded_rectangle((7,7,533,398),24,fill=(255,255,255,185),outline=(255,255,255,240),width=3)
- x=(540-photo.width)//2; y=42+(330-photo.height)//2
- im.alpha_composite(photo.convert("RGBA"),(x,y))
- d=ImageDraw.Draw(im,"RGBA")
- draw_choice_label(d,actual_label,15 if label_position=="top" else 365)
- return im,actual_label
+ # Match the supplied reference: a large clean photo without a bulky card frame.
+ fitted=ImageOps.fit(photo,(460,512),method=Image.Resampling.LANCZOS,centering=(0.5,0.43))
+ return fitted.convert("RGBA"),actual_label
 def intro(age,seed):
  a,b=PALETTES[seed%len(PALETTES)]; im=bg((W,H),a,b); sparkles(im,seed,120); d=ImageDraw.Draw(im,"RGBA")
  d.rounded_rectangle((32,345,544,660),38,fill=(255,255,255,88),outline=(255,255,255,190),width=3)
@@ -520,13 +533,20 @@ def intro(age,seed):
  d.text((288,625),"THIS OR THAT?",font=font(24,True),fill="white",anchor="mm",stroke_width=1,stroke_fill="#bd8bac")
  return im.convert("RGB")
 def comparison(top,bottom,seed,n):
- a,b=PALETTES[seed%len(PALETTES)]; im=bg((W,H),a,b); sparkles(im,seed+n,52)
- im.alpha_composite(top.resize((540,405)).convert("RGBA"),(18,42))
- im.alpha_composite(bottom.resize((540,405)).convert("RGBA"),(18,577))
- d=ImageDraw.Draw(im,"RGBA")
- # Keep the divider understated so it blends with the selected pastel palette.
- d.rounded_rectangle((0,482,W,542),8,fill=(255,255,255,92),outline=(255,255,255,125),width=1)
- d.text((288,512),"OR",font=font(34,True),fill=(105,78,99,220),anchor="mm")
+ # Reference layout: narrow pale side rails, stacked photos, bold OR at seam.
+ im=Image.new("RGBA",(W,H),(255,255,255,255))
+ im.alpha_composite(top.resize((460,512)).convert("RGBA"),(58,0))
+ im.alpha_composite(bottom.resize((460,512)).convert("RGBA"),(58,512))
+ d=ImageDraw.Draw(im,"RGBA"); r=random.Random(seed+n)
+ for side_x in (27,549):
+  for y in (115,325,700,900):
+   x=side_x+r.randint(-8,8); yy=y+r.randint(-24,24)
+   d.polygon([(x,yy-11),(x+3,yy-3),(x+11,yy),(x+3,yy+3),(x,yy+11),(x-3,yy+3),(x-11,yy),(x-3,yy-3)],fill=(20,18,22,235))
+ for side_x in (12,564):
+  for y in (240,470,760):
+   x=side_x+r.randint(-3,3); yy=y+r.randint(-18,18)
+   d.ellipse((x-5,yy-5,x+5,yy+5),fill=(245,150,184,170))
+ d.text((288,512),"OR",font=font(58,True),fill=(0,0,0,255),anchor="mm",stroke_width=1,stroke_fill=(255,255,255,190))
  return im.convert("RGB")
 def notify(msg):
  log("[Telegram]",msg)
@@ -582,7 +602,7 @@ def upload(video,age,styles):
  return "https://www.youtube.com/watch?v="+response["id"]
 def main():
  seed=int(time.time()) ^ random.SystemRandom().randint(1,2**30); rng=random.Random(seed); age=rng.choice(AGES)
- USED_PHOTOS.clear(); PHOTO_CREDITS.clear()
+ USED_PHOTOS.clear(); USED_PHOTO_HASHES.clear(); PHOTO_CREDITS.clear()
  # Build two independent category pools. Each pool searches the original
  # family and every substyle until six unique, relevant photos are collected.
  selected_preppy=[]
