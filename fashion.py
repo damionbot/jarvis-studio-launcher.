@@ -238,9 +238,11 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  # Two bounded Openverse queries per style: first the aesthetic, then a broad
  # street-style pool cached and reused to supply distinct options.
  headers={"User-Agent":"JARVISFashion/4.0 (https://github.com/damionbot/jarvis-studio-launcher; fashion-short-generator)"}
- blocked=re.compile(r"underwear|lingerie|bikini|swimwear|nude|nudity|costume|cosplay|logo|brand advertisement|concert|live performance|stage performer|music festival|shoe store|footwear store|sneaker store|retail|product photo|product shot|flat lay|still life|headshot|close-up|fashion illustration|fashion sketch|vector art|drawing|painting|mannequin|doll|render|motorcycle|motorbike|vehicle|car show|sports match|football|basketball|wrestling",re.I)
- outfit_cues=re.compile(r"outfit|clothing|clothes|wearing|wear|attire|wardrobe|full body|full-length|dress|shirt|blouse|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|suit|apparel|garment|jumper|hoodie|flannel|denim|shorts|polo|knitwear|uniform|fashion|streetwear|sportswear|activewear|look",re.I)
- person_cues=re.compile(r"person|people|woman|women|man|men|model|portrait|street style|street fashion",re.I)
+ blocked=re.compile(r"underwear|lingerie|bikini|swimwear|nude|nudity|costume|cosplay|logo|brand advertisement|concert|live performance|stage performer|music festival|shoe store|footwear store|sneaker store|retail|headshot|close-up|fashion illustration|fashion sketch|vector art|drawing|painting|mannequin|doll|render|motorcycle|motorbike|vehicle|car show|sports match|football|basketball|wrestling",re.I)
+ # Include genuine outfit flat-lays and matching clothing sets; exclude vague
+ # "fashion"-only metadata so food, scenery, and generic portraits do not pass.
+ outfit_cues=re.compile(r"outfit|clothing|clothes|wearing|attire|wardrobe|full body|full-length|dress|shirt|blouse|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|suit|apparel|garment|jumper|hoodie|flannel|denim|shorts|polo|knitwear|uniform|two piece|matching set|clothing set|streetwear|sportswear|activewear",re.I)
+ person_cues=re.compile(r"\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys|female|male)\b",re.I)
  license_ok={"cc0","pdm","by","by-sa","cc-by","cc-by-sa","public domain"}
  seen=set()
  def legacy_label_from_photo(text_blob):
@@ -271,7 +273,9 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
   ))
   person_evidence=bool(person_cues.search(text_blob))
   garment_evidence=bool(outfit_cues.search(text_blob))
-  context_supported_match=category_context and person_evidence and garment_evidence
+  # A category-specific query plus explicit garment/set metadata is enough for
+  # clean flat-lay outfit photography; otherwise require explicit person clues.
+  context_supported_match=category_context and garment_evidence and (person_evidence or bool(re.search(r"flat lay|two piece|matching set|clothing set|outfit",text_blob,re.I)))
   if not (metadata_match or context_supported_match):
    return None
   permission_basis = license_name.lower().strip() or "rights not reported"
