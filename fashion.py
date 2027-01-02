@@ -74,17 +74,10 @@ COMMONS_DETAIL_CACHE={}
 COMMONS_RATE_LIMITED=False
 AGES=["12","13","14","15","16","17","18+"]
 PALETTES=[("#f5c7d9","#d9c9f7"),("#c9dff4","#eac8e8"),("#f4d4bd","#d7d8f5"),("#cce9df","#f0d2e5"),("#e8d5f5","#c9e5f1")]
-# Broad substyle catalogue; six unique head-to-head rounds per video.
-GOTH_SUBSTYLES = [
- ("classic goth","black fitted top","long dark skirt"),("romantic goth","lace blouse","flowing black skirt"),("victorian goth","high-neck blouse","long layered skirt"),("cyber goth","mesh top","utility cargo trousers"),("pastel goth","pastel top","black pleated skirt"),("nu goth","minimal black top","black wide-leg trousers"),("mall goth","band graphic tee","plaid trousers"),("deathrock","distressed black top","ripped skinny jeans"),("gothic lolita","lace blouse","bell-shaped skirt"),("witchy goth","flowing black blouse","layered black skirt"),("vampire goth","velvet top","long dark skirt"),("corporate goth","black blazer","tailored black trousers"),
-]
-PREPPY_SUBSTYLES = [
- ("classic preppy","striped polo","straight trousers"),("ivy league","oxford shirt","chino trousers"),("old money","knit polo","tailored trousers"),("dark academia preppy","tweed blazer","pleated trousers"),("light academia","cream cardigan","pleated skirt"),("sporty preppy","varsity jacket","tennis skirt"),("coastal preppy","striped sweater","linen trousers"),("tennis preppy","polo shirt","pleated tennis skirt"),("country club preppy","cable-knit sweater","tailored shorts"),("modern preppy","button-up shirt","straight trousers"),("vintage preppy","knit vest","pleated trousers"),("kawaii preppy","pastel cardigan","pleated skirt"),
-]
-STYLE_SEARCH_TERMS = {
- "classic goth":["classic goth fashion outfit","traditional goth black outfit","goth street style full body"],"romantic goth":["romantic goth lace outfit","romantic gothic fashion full body","lace black skirt goth outfit"],"victorian goth":["victorian goth fashion outfit","gothic victorian blouse skirt","victorian gothic street fashion"],"cyber goth":["cybergoth fashion outfit","cyber goth cargo outfit","cybergoth streetwear full body"],"pastel goth":["pastel goth fashion outfit","pastel black gothic outfit","pastel goth street style"],"nu goth":["nu goth fashion outfit","minimal goth black clothing","modern goth streetwear outfit"],"mall goth":["mall goth fashion outfit","mall goth band tee outfit","2000s goth alternative clothing"],"deathrock":["deathrock fashion outfit","deathrock punk goth clothing","deathrock street style"],"gothic lolita":["gothic lolita fashion outfit","black gothic lolita blouse skirt","gothic lolita street fashion"],"witchy goth":["witchy goth fashion outfit","witchy black layered clothing","witch goth street style"],"vampire goth":["vampire goth fashion outfit","dark velvet gothic outfit","vampire aesthetic clothing"],"corporate goth":["corporate goth fashion outfit","goth office wear black blazer","professional goth clothing"],
- "classic preppy":["classic preppy fashion outfit","traditional preppy polo trousers","classic prep style full body"],"ivy league":["ivy league fashion outfit","oxford shirt chinos outfit","collegiate preppy street style"],"old money":["old money fashion outfit","quiet luxury tailored outfit","classic knit polo trousers"],"dark academia preppy":["dark academia preppy outfit","tweed blazer pleated trousers","scholarly preppy fashion"],"light academia":["light academia outfit","cream cardigan pleated skirt","light academic fashion"],"sporty preppy":["sporty preppy outfit","varsity jacket tennis skirt","preppy sportswear fashion"],"coastal preppy":["coastal preppy outfit","striped sweater linen trousers","nautical preppy fashion"],"tennis preppy":["tennis preppy outfit","polo pleated tennis skirt","tennis club fashion"],"country club preppy":["country club preppy outfit","cable knit tailored shorts","country club fashion"],"modern preppy":["modern preppy outfit","button up shirt straight trousers","contemporary prep style"],"vintage preppy":["vintage preppy outfit","knit vest pleated trousers","retro collegiate fashion"],"kawaii preppy":["kawaii preppy outfit","pastel cardigan pleated skirt","cute collegiate fashion"],
-}
+# Broad women-focused fashion catalogue; each video samples twelve distinct styles.
+STYLE_CATALOG = ["coquette","clean girl","old money","streetwear","y2k","soft girl","dark academia","light academia","cottagecore","boho chic","minimalist","quiet luxury","balletcore","fairycore","grunge","goth","preppy","sporty chic","athleisure","office chic","business casual","mob wife","tomato girl","coastal grandmother","western","indie sleaze","punk","rocker chic","kawaii","vintage","90s minimal","romantic","scandi style","french girl","street chic","tenniscore","blokecore","whimsigoth"]
+STYLE_SEARCH_TERMS = {style: [f"women {style} fashion complete outfit flat lay collage clothing shoes accessories",f"female {style} outfit flatlay fashion collage full outfit",f"women {style} wardrobe outfit flat lay shoes accessories"] for style in STYLE_CATALOG}
+STYLE_MATCH_TERMS = {style: tuple(style.split()) for style in STYLE_CATALOG}
 OPENVERSE_SOURCE_DISPLAY_NAMES = ["Flickr","Wikimedia Commons","Europeana","StockSnap.io","Nappy","WOCinTech Chat","WP Photo Directory","Brooklyn Museum","Cleveland Museum of Art","Digitalt Museum","Finnish Heritage Agency","Finnish Satakunnan Museum","Smithsonian Institution: Smithsonian American Art Museum","Smithsonian Institution: Smithsonian Gardens","Smithsonian Institution: Smithsonian Libraries","Wellcome Collection","Metropolitan Museum of Art","Museums Victoria","National Gallery of Denmark (SMK)","New York Public Library"]
 OPENVERSE_SOURCE_IDS = None
 COLORS=["#f2c6d5","#b8cde5","#d7c8ed","#e6d7bf","#b8d9cd","#d7aeb7","#c4c4d8","#f0d8a9","#8ea8c8","#d4b8a5"]
@@ -155,41 +148,19 @@ STYLE_MATCH_TERMS = {
  "classic goth":("classic goth","traditional goth","gothic fashion","black layered"),"romantic goth":("romantic goth","romantic gothic","lace gothic","black lace"),"victorian goth":("victorian goth","victorian gothic","high neck blouse","victorian fashion"),"cyber goth":("cyber goth","cybergoth","neon cyber","cyber alternative"),"pastel goth":("pastel goth","pastel gothic","pastel black","goth pastel"),"nu goth":("nu goth","minimal goth","modern goth","minimal black"),"mall goth":("mall goth","band tee","2000s goth","alternative youth"),"deathrock":("deathrock","death rock","goth punk","deathrock fashion"),"gothic lolita":("gothic lolita","goth lolita","lolita fashion","gothic lace"),"witchy goth":("witchy goth","witch goth","witch fashion","occult fashion"),"vampire goth":("vampire goth","vampire aesthetic","dark velvet","gothic velvet"),"corporate goth":("corporate goth","goth office wear","professional goth","black blazer"),
  "classic preppy":("classic preppy","traditional preppy","prep style","classic prep"),"ivy league":("ivy league","collegiate fashion","oxford shirt","college prep"),"old money":("old money","quiet luxury","classic tailored","refined preppy"),"dark academia preppy":("dark academia preppy","dark academia","tweed blazer","scholarly fashion"),"light academia":("light academia","cream cardigan","light academic","academic fashion"),"sporty preppy":("sporty preppy","varsity jacket","preppy sportswear","athletic prep"),"coastal preppy":("coastal preppy","nautical preppy","striped sweater","coastal fashion"),"tennis preppy":("tennis preppy","tennis club fashion","pleated tennis skirt","tennis outfit"),"country club preppy":("country club preppy","cable knit","country club fashion","golf club style"),"modern preppy":("modern preppy","contemporary prep","modern collegiate","preppy outfit"),"vintage preppy":("vintage preppy","retro collegiate","vintage prep","knit vest"),"kawaii preppy":("kawaii preppy","cute collegiate","pastel preppy","kawaii fashion"),
 }
-def photo_matches_requested_style(text_blob, style, top_name, bottom_name):
- # Require three independent metadata signals: a person, actual garments,
- # and the correct PREPPY/GOTH family. Search terms alone are never evidence.
+def photo_matches_requested_style(text_blob, style, top_name="", bottom_name=""):
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
- is_goth = style == "goth" or any(style == item[0] for item in GOTH_SUBSTYLES)
- family_terms = (
-  r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth|alternative fashion|darkwear)\b"
-  if is_goth else
-  r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury|academia|varsity|school uniform|cable knit)\b"
- )
- family_evidence = bool(re.search(family_terms, text))
- person_evidence = bool(re.search(
-  r"\b(person|people|woman|women|man|men|model|models|girl|girls|boy|boys|female|male)\b", text
- ))
- flatlay_evidence = bool(re.search(r"\b(flat lay|two piece|matching set|clothing set)\b", text))
- garment_evidence = bool(re.search(
-  r"\b(shirt|blouse|top|skirt|trousers|pants|jeans|jacket|sweater|cardigan|coat|"
-  r"suit|dress|shorts|polo|knitwear|hoodie|vest|blazer|clothing|clothes|outfit|attire)\b",
-  text
- ))
- return family_evidence and garment_evidence and (person_evidence or flatlay_evidence)
+ flatlay = bool(re.search(r"flat lay|flatlay|outfit collage|clothing collage|wardrobe collage|complete outfit", text))
+ female = bool(re.search(r"women|woman|womens|female|ladies|girls fashion|girl s outfit", text))
+ garments = bool(re.search(r"clothing|clothes|outfit|apparel|dress|skirt|top|blouse|shirt|trousers|pants|jeans|jacket|sweater|cardigan|shoes|sneakers|boots|accessories|wardrobe", text))
+ return flatlay and female and garments
 
 
 def label_from_photo(text_blob, requested_style):
- # Infer a label across the complete requested family from the photo metadata.
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
- is_goth = requested_style == "goth" or any(requested_style == item[0] for item in GOTH_SUBSTYLES)
- family_styles = GOTH_SUBSTYLES if is_goth else PREPPY_SUBSTYLES
- for style_name, _, _ in family_styles:
-  for term in STYLE_MATCH_TERMS.get(style_name, ()):
-   if len(term.split()) > 1 and re.search(
-    r"\b" + re.escape(term).replace(r"\ ", r"\s+") + r"\b", text
-   ):
-    return style_name.title()
- return "Goth" if is_goth else "Preppy"
+ for candidate in STYLE_CATALOG:
+  if candidate in text: return candidate.title()
+ return str(requested_style).title()
 
 
 # Wikimedia Commons is queried directly: no API key, account, or paid service.
@@ -197,38 +168,16 @@ def label_from_photo(text_blob, requested_style):
 def real_outfit_photo(seed,style,top_name,bottom_name):
  global OPENVERSE_LAST_REQUEST, OPENVERSE_DISABLED, COMMONS_RATE_LIMITED, COMMONS_LAST_REQUEST, LOC_LAST_REQUEST, LOC_RATE_LIMITED
  from io import BytesIO
- is_goth = style == "goth" or any(style == item[0] for item in GOTH_SUBSTYLES)
- family = "goth" if is_goth else "preppy"
- family_styles = GOTH_SUBSTYLES if is_goth else PREPPY_SUBSTYLES
- # Category-first search: include the original family and every substyle.
- # Try one strong query per substyle first, then alternate phrasings.
- style_queries=[STYLE_SEARCH_TERMS[item[0]][0] for item in family_styles if STYLE_SEARCH_TERMS.get(item[0])]
- alternate_style_queries=[q for item in family_styles for q in STYLE_SEARCH_TERMS.get(item[0],[])[1:]]
- family_queries=(
-  ["goth fashion outfit","gothic fashion outfit full body","goth street style clothing",
-   "goth outfit full body portrait","gothic street fashion model","dark alternative fashion outfit",
-   "goth clothing street fashion","alternative goth outfit photography"]
-  if is_goth else
-  ["preppy fashion outfit","preppy street style clothing","preppy outfit full body",
-   "preppy clothing street fashion"]
- )
- # Prioritize aesthetic-specific searches before broad family queries.
- queries=list(dict.fromkeys(style_queries+family_queries+alternate_style_queries))
- # Search the named aesthetic first, then broaden to real people wearing
- # complete everyday outfits. The final on-screen label is inferred from
- # each accepted photo's own metadata, not inherited from the failed query.
- broad_fallback_queries=[
-  "street style fashion full body outfit photograph",
-  "everyday casual outfit full length clothing photo",
-  "fashion outfit people wearing clothes full body",
-  "casual street fashion clothing portrait full length",
-  "people wearing casual clothes full length",
-  "street fashion portrait full body",
-  "fashion model street clothes full length",
-  "fashion model full body portrait",
-  "street style fashion photography model",
- ]
+ style = str(style).lower().strip()
+ if style not in STYLE_CATALOG: raise ValueError(f"Unknown women's fashion style: {style}")
+ style_queries=STYLE_SEARCH_TERMS[style]
+ alternate_style_queries=[f"women {style} complete outfit flat lay collage",f"female {style} clothing shoes accessories flatlay",f"{style} fashion outfit collage on cream background"]
+ family_queries=["women complete outfit flat lay clothing shoes accessories","female fashion flatlay full outfit collage","women wardrobe flat lay clothing accessories shoes"]
+ queries=list(dict.fromkeys(style_queries+alternate_style_queries+family_queries))
+ broad_fallback_queries=family_queries
  openverse_query=queries[0]
+ commons_queries=queries
+ loc_queries=queries
  # Ten bounded fallback layers across three independently operated public indexes.
  # The ladder broadens search wording gradually; it never relaxes license checks.
  # Preserve all available aesthetic-specific variants instead of silently
@@ -260,30 +209,8 @@ def real_outfit_photo(seed,style,top_name,bottom_name):
  def usable_photo(image_url,title,description,license_name,author,page_url,width,height,mime,source,broad_search=False,search_query=""):
   text_blob=(title+" "+description).lower()
   if blocked.search(text_blob): return None
-  # A targeted search query provides relevance context, but the result still
-  # needs outfit/person metadata. Broad fallback pools retain the strict
-  # independent aesthetic-and-garment evidence requirement.
-  metadata_match=photo_matches_requested_style(text_blob,style,top_name,bottom_name)
-  # The query establishes the category/substyle. Result metadata must still
-  # independently describe a person and clothing, but need not repeat "goth"
-  # or "preppy" when the actual outfit caption is otherwise useful.
-  search_context=re.sub(r"[^a-z0-9]+"," ",str(search_query).lower())
-  category_context=bool(re.search(
-   r"\b(goth|gothic|cybergoth|deathrock|preppy|prep|collegiate|ivy league|old money|academia|country club|tennis club)\b",
-   search_context
-  ))
-  person_evidence=bool(person_cues.search(text_blob))
-  garment_evidence=bool(outfit_cues.search(text_blob))
-  # The result metadata itself must identify the requested family and garments;
-  # query wording alone is never enough to pass a generic or unrelated image.
-  family_evidence=bool(re.search(
-   r"\b(goth|gothic|cybergoth|deathrock|dark alternative|punk goth|alternative fashion|darkwear)\b"
-   if style == "goth" or any(style == item[0] for item in GOTH_SUBSTYLES) else
-   r"\b(preppy|prep style|collegiate|ivy league|country club|tennis club|old money|quiet luxury|academia|varsity|school uniform|cable knit)\b",
-   text_blob,re.I))
-  flatlay_evidence=bool(re.search(r"flat lay|two piece|matching set|clothing set",text_blob,re.I))
-  context_supported_match=family_evidence and garment_evidence and (person_evidence or flatlay_evidence)
-  if not (metadata_match or context_supported_match):
+  # Strict metadata gate: complete women's flat-lay collages only.
+  if not photo_matches_requested_style(text_blob,style,top_name,bottom_name):
    return None
   permission_basis = license_name.lower().strip() or "rights not reported"
   if permission_basis not in ("cc0","pdm","by","by-sa","cc-by","cc-by-sa","public domain","user-confirmed-permission"):
@@ -504,9 +431,17 @@ def option_slug(value):
 def build_description(option_a,option_b,category_noun="outfits",emoji_cluster=None,add_brand=None):
  emoji=EMOJI_CLUSTER if emoji_cluster is None else emoji_cluster
  brand=ADD_JARVIS_HASHTAG if add_brand is None else bool(add_brand)
- tags=[f"#{option_slug(option_a)}",f"#{option_slug(option_b)}","#lisaorlena","#lisa","#lena","#lisaandlena","#lisaorlenaoutfits","#lisaorlenachoices","#womensfashion","#fashion","#outfitideas","#outfitinspiration","#aestheticoutfits","#stylechallenge","#outfitchallenge","#thisorthat","#shorts"]
+ if isinstance(option_a,(list,tuple)) and isinstance(option_b,(list,tuple)):
+  matchups=[f"{a} vs {b}" for a,b in zip(option_a,option_b)]
+  opening="Pick your favourite in all 6 rounds: "+" | ".join(matchups)+"."
+  styles=list(option_a)+list(option_b)
+ else:
+  opening=f"{option_a} or {option_b} what's your favourite {category_noun}?"
+  styles=[option_a,option_b]
+ tags=["#lisaorlena","#lisa","#lena","#lisaandlena","#lisaorlenaoutfits","#lisaorlenachoices","#womensfashion","#fashion","#outfitideas","#outfitinspiration","#aestheticoutfits","#stylechallenge","#outfitchallenge","#thisorthat","#shorts"]
+ tags.extend("#"+option_slug(s) for s in styles if s)
  if brand: tags.append("#jarvisfashion")
- return f"{option_a} or {option_b} what's your favourite {category_noun} {emoji} "+" ".join(tags)
+ return opening+" "+emoji+" "+" ".join(dict.fromkeys(tags))
 def fit_label(text, max_width, start_size=22):
  label=str(text).strip().title()
  size=start_size
@@ -527,12 +462,12 @@ def draw_choice_label(draw, text, position):
  draw.text(((540-(right-left-24))//2,position),label,font=ft,fill="#fffaf4",stroke_width=2,stroke_fill="#493b46")
 def card(seed,style,top_name,bottom_name,c1,c2,palette,label_position="top"):
  result=real_outfit_photo(seed,style,top_name,bottom_name)
- if result is None:
-  raise RuntimeError("No suitable real outfit photo found. No drawn fallback or duplicate will be used.")
+ if result is None: raise RuntimeError("No suitable complete women's flat-lay outfit collage found. No portrait, crop, duplicate, or drawn fallback will be used.")
  photo,actual_label=result
- # Match the supplied reference: a large clean photo without a bulky card frame.
- fitted=ImageOps.fit(photo,(460,512),method=Image.Resampling.LANCZOS,centering=(0.5,0.43))
- return fitted.convert("RGBA"),actual_label
+ canvas=Image.new("RGB",(460,512),(250,247,241))
+ fitted=ImageOps.contain(photo.convert("RGB"),(440,492),method=Image.Resampling.LANCZOS)
+ canvas.paste(fitted,((460-fitted.width)//2,(512-fitted.height)//2))
+ return canvas.convert("RGBA"),actual_label
 def intro(age,seed):
  a,b=PALETTES[seed%len(PALETTES)]; im=bg((W,H),a,b); sparkles(im,seed,120); d=ImageDraw.Draw(im,"RGBA")
  d.rounded_rectangle((32,345,544,660),38,fill=(255,255,255,88),outline=(255,255,255,190),width=3)
@@ -597,13 +532,13 @@ def upload(video,age,styles):
  from googleapiclient.http import MediaFileUpload
  creds=Credentials(None,refresh_token=YT_REFRESH,token_uri="https://oauth2.googleapis.com/token",client_id=YT_ID,client_secret=YT_SECRET,scopes=["https://www.googleapis.com/auth/youtube.upload"])
  creds.refresh(Request()); yt=build("youtube","v3",credentials=creds,cache_discovery=False)
- title=f"This or That? Outfit Edition 💗 | Ages {age}"
- desc="Image credits and reported source information (rights may not be verified):\n"+ "\n".join(PHOTO_CREDITS)+"\n\n"
- style_a=styles[0] if isinstance(styles[0],str) else styles[0][0]
- style_b=styles[1] if isinstance(styles[1],str) else styles[1][0]
+ title="This or That? Women's Outfit Edition 💗"
+ desc="Image credits and reported source information (rights may not be verified):\n"+"\n".join(PHOTO_CREDITS)+"\n\n"
+ style_a=[styles[i] for i in range(0,len(styles),2)]
+ style_b=[styles[i] for i in range(1,len(styles),2)]
  desc += build_description(style_a,style_b,category_noun="outfits")
- desc += " #shorts #thisorthat #outfitideas #fashion"
  tags=["lisaorlena","lisa or lena","lisa","lena","lisa and lena","lisaorlena outfits","lisaorlenachoices","this or that","outfit ideas","women fashion","womens fashion","women outfit ideas","fashion","style challenge","outfit challenge","fashion shorts","aesthetic outfits","outfit inspiration","outfit inspo","aesthetic fashion","fashion aesthetic","shorts"]
+ tags.extend(dict.fromkeys(s.lower() for s in styles))
  body={"snippet":{"title":title[:100],"description":desc,"tags":tags,"categoryId":"22"},"status":{"privacyStatus":"private","selfDeclaredMadeForKids": False}}
  req=yt.videos().insert(part="snippet,status",body=body,media_body=MediaFileUpload(str(video),mimetype="video/mp4",chunksize=8*1024*1024,resumable=True),notifySubscribers=False)
  response=None
@@ -614,39 +549,25 @@ def upload(video,age,styles):
 def main():
  seed=int(time.time()) ^ random.SystemRandom().randint(1,2**30); rng=random.Random(seed); age=rng.choice(AGES)
  USED_PHOTOS.clear(); USED_PHOTO_HASHES.clear(); PHOTO_CREDITS.clear()
- # Build two independent category pools. Each pool searches the original
- # family and every substyle until six unique, relevant photos are collected.
- selected_preppy=[]
- selected_goth=[]
- def fill_category(family, destination, top_name, bottom_name, seed_offset):
-  for index in range(ROUND_COUNT):
-   pal=PALETTES[rng.randrange(len(PALETTES))]
-   colors=rng.sample(COLORS,2)
-   try:
-    outfit_card,actual_label=card(seed+seed_offset+index,family,top_name,bottom_name,colors[0],colors[1],pal,"top")
-    destination.append((actual_label,outfit_card))
-    log(f"[fashion] {family.upper()} pool: {len(destination)}/{ROUND_COUNT} unique photos; label={actual_label}")
-   except RuntimeError as e:
-    log(f"[fashion] {family.upper()} category search could not fill slot {index+1}: {str(e)[:140]}")
-    break
- fill_category("preppy",selected_preppy,"shirt","trousers",0)
- fill_category("goth",selected_goth,"top","skirt",100)
- if len(selected_preppy)!=ROUND_COUNT or len(selected_goth)!=ROUND_COUNT:
-  raise RuntimeError(
-   f"Category pools incomplete: PREPPY={len(selected_preppy)}/{ROUND_COUNT}, "
-   f"GOTH={len(selected_goth)}/{ROUND_COUNT}; exactly {ROUND_COUNT} unique relevant photos "
-   "per category are required. No shortened video will be uploaded."
-  )
+ chosen_styles=rng.sample(STYLE_CATALOG,ROUND_COUNT*2)
  selected=[]
- for preppy,goth in zip(selected_preppy,selected_goth):
-  selected.extend((preppy,goth))
+ for index,style in enumerate(chosen_styles):
+  pal=PALETTES[rng.randrange(len(PALETTES))]
+  colors=rng.sample(COLORS,2)
+  try:
+   outfit_card,actual_label=card(seed+index,style,"complete outfit","shoes and accessories",colors[0],colors[1],pal,"top")
+   selected.append((actual_label,outfit_card))
+   log(f"[fashion] WOMEN'S STYLE {index+1}/{ROUND_COUNT*2}: requested={style}; label={actual_label}; unique={len(selected)}")
+  except RuntimeError as e:
+   raise RuntimeError(f"Could not source all 12 complete women's flat-lay collages; stopped at {index+1}/12 ({style}): {e}")
+ if len(selected)!=ROUND_COUNT*2: raise RuntimeError(f"Expected 12 unique women's outfit collages, got {len(selected)}. No shortened video will be uploaded.")
  PHOTO_CREDITS[:]=PHOTO_CREDITS[:ROUND_COUNT*2]
  styles=[item[0] for item in selected]
  pairs=[(selected[i][1],selected[i+1][1]) for i in range(0,ROUND_COUNT*2,2)]
  video=render(seed,age,pairs)
  probe=json.loads(run(["ffprobe","-v","error","-show_entries","format=duration","-of","json",str(video)]))
- duration=float(probe["format"]["duration"]); log(f"[fashion] rounds={len(pairs)}; rendered_photos={len(pairs)*2}; photo_candidates={len(USED_PHOTOS)}; duration={duration:.3f}s; photo_credits={len(PHOTO_CREDITS)}")
- if len(USED_PHOTOS)<len(pairs)*2: raise RuntimeError(f"Expected at least {len(pairs)*2} unique outfit photos, got {len(USED_PHOTOS)}")
+ duration=float(probe["format"]["duration"]); log(f"[fashion] rounds={len(pairs)}; rendered_photos={len(pairs)*2}; unique_photos={len(USED_PHOTOS)}; duration={duration:.3f}s; photo_credits={len(PHOTO_CREDITS)}")
+ if len(USED_PHOTOS)!=ROUND_COUNT*2: raise RuntimeError(f"Expected exactly 12 unique outfit photos, got {len(USED_PHOTOS)}")
  if abs(duration-DURATION)>0.15: raise RuntimeError(f"Duration check failed: {duration:.3f}s")
  if os.getenv("FASHION_TEST_ONLY","false").lower() in ("1","true","yes"):
   log("[fashion] TEST-ONLY mode: render validated; upload skipped.")
