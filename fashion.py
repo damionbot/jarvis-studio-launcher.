@@ -184,7 +184,7 @@ def label_from_photo(text_blob, requested_style):
  for phrase, label in explicit.items():
   if phrase in text: return label
  for candidate in sorted(STYLE_CATALOG,key=len,reverse=True):
-  if re.search(r"\\b"+re.escape(candidate)+r"\\b",text): return candidate.title()
+  if re.search(r"\b"+re.escape(candidate)+r"\b",text): return candidate.title()
  # Do not claim a specific aesthetic unless the image metadata supports it.
  if re.search(r"lace|bow|ribbon|ruffle",text): return "Romantic Style"
  if re.search(r"tailored|blazer|neutral|linen|cashmere",text): return "Classic Chic"
