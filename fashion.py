@@ -160,7 +160,13 @@ def label_from_photo(text_blob, requested_style):
  text = re.sub(r"[^a-z0-9]+", " ", str(text_blob).lower())
  for candidate in STYLE_CATALOG:
   if candidate in text: return candidate.title()
- return str(requested_style).title()
+ # Do not claim a specific aesthetic unless the image metadata supports it.
+ if re.search(r"lace|bow|ribbon|ruffle",text): return "Romantic Style"
+ if re.search(r"tailored|blazer|neutral|linen|cashmere",text): return "Classic Chic"
+ if re.search(r"denim|cargo|sneaker|graphic tee",text): return "Streetwear"
+ if re.search(r"floral|flower|prairie|woven",text): return "Boho Style"
+ if re.search(r"tennis|sportswear|athletic|activewear",text): return "Sporty Style"
+ return "Women's Outfit"
 
 
 # Wikimedia Commons is queried directly: no API key, account, or paid service.
